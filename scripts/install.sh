@@ -2,7 +2,7 @@
 # Установка TouchBar Layers. Повторный запуск безопасен: обновляет файлы, свои настройки не трогает.
 # Штатный Touch Bar остаётся как есть: приложение только добавляет кнопку TBL в Control Strip.
 #
-#   ./scripts/install.sh                    установить или обновить (свою раскладку profiles.json не трогает)
+#   ./scripts/install.sh                    установить или обновить (изменённую вами раскладку profiles.json не трогает)
 #   ./scripts/install.sh --reset-profiles   заодно вернуть стандартную раскладку из config/
 #
 # Что ставится (всё только в домашней папке пользователя):
@@ -51,7 +51,7 @@ say files
 rm -rf "$RUNTIME.new" && mkdir -p "$RUNTIME.new/scripts" "$RUNTIME.new/config"
 cp -R "$ROOT/ai-quota.mjs" "$ROOT/lib" "$RUNTIME.new/"
 cp "$ROOT/config/settings.json" "$ROOT/config/profiles.json" "$RUNTIME.new/config/"
-cp "$ROOT"/scripts/{claude-probe.py,claude-statusline.mjs,claude-cli.sh,l10n.sh,cursor-usage.py,cursor-connect.sh} "$RUNTIME.new/scripts/"
+cp "$ROOT"/scripts/{claude-statusline.mjs,claude-cli.sh,l10n.sh,cursor-usage.py,cursor-connect.sh} "$RUNTIME.new/scripts/"
 cp "$ROOT/scripts/claude-statusline.mjs" "$SUPPORT/bin/"
 [ -f "$SUPPORT/settings.json" ] || cp "$ROOT/config/settings.json" "$SUPPORT/settings.json"
 # Свою раскладку не затираем: стандартную кладём, только если своей нет (или по --reset-profiles).
@@ -78,6 +78,7 @@ verify_agents() {
   fi
 }
 trap 't install_error >&2; start_agents' ERR
+AGENT_LIST="quota app"  # если что-то сломается до шага 5, поднимем то, что было
 for a in app quota claude-probe; do launchctl bootout "gui/$UIDN/com.touchbarlayers.$a" 2>/dev/null || true; done
 rm -rf "$APP" "$RUNTIME"; mv "$APP.new" "$APP"; mv "$RUNTIME.new" "$RUNTIME"
 
@@ -96,11 +97,10 @@ CL="$HOME/.local/bin/claude"
 if [ ! -e "$CL" ] || grep -q "touchbar-layers\|Claude Code, который уже лежит" "$CL" 2>/dev/null; then
   mkdir -p "$HOME/.local/bin"; cp "$ROOT/scripts/claude-cli.sh" "$CL"; chmod +x "$CL"
 fi
-# Необязательный шаг: если настройки Claude Code повреждены или строка состояния чужая, лимиты Claude
-# не собираем и фоновую проверку не включаем (иначе она тратила бы лимит впустую).
-AGENT_LIST="quota app"
+# Необязательный шаг: если настройки Claude Code повреждены или строка состояния чужая, её не трогаем:
+# лимиты Claude всё равно приходят из `claude -p /usage`.
 CLAUDE_RC=0
-/usr/bin/python3 -I - "$NODE" "$SUPPORT/bin/claude-statusline.mjs" <<'PY' || CLAUDE_RC=$?
+/usr/bin/python3 -I - "$NODE" "$SUPPORT/bin/claude-statusline.mjs" <<'PY' || CLAUDE_RC=$?   # "||" keeps the ERR trap quiet; "set +e" does not
 import json, os, sys, shutil
 p = os.path.expanduser('~/.claude/settings.json')
 d = json.load(open(p)) if os.path.exists(p) else {}
@@ -115,12 +115,11 @@ elif cur != cmd:
     json.dump(d, open(p, 'w'), indent=2)
     sys.exit(4)
 PY
-# The Claude probe stays off: it spends quota, and normal sessions already feed the status line.
-rm -f "$AGENTS/com.touchbarlayers.claude-probe.plist"
+rm -f "$AGENTS/com.touchbarlayers.claude-probe.plist" # older versions checked Claude with a real request
 case $CLAUDE_RC in
   0) ;;
-  3) say status_busy ;;
   4) say status_ok ;;
+  3) say status_busy ;;
   *) say status_fail "~/.claude/settings.json" ;;
 esac
 

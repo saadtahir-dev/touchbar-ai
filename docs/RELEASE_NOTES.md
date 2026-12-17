@@ -6,7 +6,7 @@ The AI layer now shows only the tools that are available: one with its limits, o
 
 ```bash
 cd ~/Downloads
-curl -fLO https://github.com/Genesius001/touchbar-layers/releases/latest/download/touchbar-layers.zip
+curl -fLO https://github.com/saadtahir-dev/touchbar-ai-limits/releases/latest/download/touchbar-layers.zip
 unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
 ```
 

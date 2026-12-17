@@ -1,6 +1,8 @@
-# TouchBar Layers
+# TouchBar AI Limits
 
 English · [Русский](README.ru.md)
+
+> **An extended edition of [TouchBar Layers](https://github.com/Genesius001/touchbar-layers) by [Genesius001](https://github.com/Genesius001)**, who created the app, its layers and the limits display. This fork adds the changes below while they are [offered to the original project](https://github.com/Genesius001/touchbar-layers/pulls?q=is%3Apr+author%3Asaadtahir-dev). If you like it, please star the original too.
 
 ### Your ChatGPT Codex and Claude limits, live on your MacBook's Touch Bar.
 
@@ -12,6 +14,17 @@ Free and open source. No paid tools, no Keychain access, no tokens touched.
 ![TouchBar Layers on a MacBook Pro: Codex and Claude limits on the Touch Bar](docs/screens/touchbar-photo-wide.jpg)
 
 ---
+
+## What this edition adds
+
+- **The stock Touch Bar stays.** A TBL button next to brightness and volume opens the layers, and no macOS Touch Bar or Fn setting is changed.
+- **Claude's limits for the whole account**, including claude.ai and your other devices, checked every minute without using any quota.
+- **Cursor** plan usage (opt-in).
+- **An AI layer that adapts** to the tools you have: one with its limits, or several as logos that open on tap.
+- **25 languages**, following your system.
+- **Automatic location is off by default.**
+
+On your Mac the app is still called **TouchBar Layers** and uses the same files as the original, so installing one replaces the other. To switch back, install the original with `./scripts/install.sh --reset-profiles`, because it does not know this edition's AI layer.
 
 ## Why
 
@@ -28,9 +41,17 @@ If you live in Codex and Claude Code, the question you ask most often is *"how m
 - **Colour by state** and a **stale marker** when data is old, so the numbers never lie.
 - The layer shows the tools that are available (data present, and not uninstalled). With one, its logo and limits are shown straight away. With two or more, only the logos show: tap a logo to open its limits next to it, tap it again to close them, tap another logo to switch. Tap the limits to open the app; long‑press them to refresh now.
 
+![Two tools: only their logos](docs/screens/ai-tools.png)
+
+![Claude tapped: its limits open next to the logo](docs/screens/ai-tools-open.png)
+
+_Photos: the original edition, by Genesius001. Screenshots show sample data._
+
 ## More layers
 
 Tap **TBL** in the Control Strip to open the panel, and again to go round AI → Status → Apps → AI. The panel stays in place while its contents change. Only the **x** (or Normal in the menu bar item) returns to normal; the menu bar item can open a layer too. The app always starts in normal.
+
+![The stock Touch Bar with the TBL button next to brightness and volume](docs/screens/normal.png)
 
 | Layer | What the Touch Bar shows |
 |---|---|
@@ -64,39 +85,33 @@ If there has never been any data the tile says `N/A`. It never pretends you have
 ## Requirements
 
 - MacBook Pro with a Touch Bar and Apple Silicon (the build targets arm64), macOS 15 (developed and tested on 15.8 / M1).
-- Command Line Tools for Xcode (`xcode-select --install`): they provide `/usr/bin/python3`, and `swiftc` when you build from source.
+- Command Line Tools for Xcode (`xcode-select --install`): they provide `/usr/bin/python3`, and `swiftc`, which builds the app.
 - Node.js 18+ (from nodejs.org, Homebrew, or anywhere on your `PATH`; or set `TBL_NODE=/path/to/node`).
 - For Codex limits: the ChatGPT desktop app or the `codex` CLI, signed in.
 - For Claude limits: the Claude desktop app (it ships Claude Code) and a one‑time sign‑in to Claude Code in Terminal.
 
 ## Install
 
-**From the latest release** (prebuilt app, no Swift build):
+There is no ready-built download yet, so the app is built on your Mac:
 
 ```bash
-cd ~/Downloads
-curl -fLO https://github.com/Genesius001/touchbar-layers/releases/latest/download/touchbar-layers.zip
-unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
-```
-
-The prebuilt app is ad‑hoc signed but not notarized by Apple. Downloading with `curl` as above works as is; if you download the zip in a browser instead, macOS may refuse to start the app, so use the commands above or build from source.
-
-**From source:**
-
-```bash
-git clone https://github.com/Genesius001/touchbar-layers.git
-cd touchbar-layers
+git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git
+cd touchbar-ai-limits
 ./scripts/install.sh
 ```
 
 Then, once:
 
 1. **Find the TBL button** in the Control Strip. If it is missing, check System Settings → Keyboard → Touch Bar Settings → **Show Control Strip**.
-2. **Use Claude Code once** (only for Claude limits), signed in with a Claude Pro or Max subscription. Claude's limits show `N/A` until you have signed in.
+2. **Sign in to Claude Code once** (only for Claude limits): run `~/.local/bin/claude` in Terminal, with a Claude Pro or Max subscription. Claude's limits show `N/A` until you have signed in.
 3. **Connect Cursor** (optional): choose **Connect Cursor…** in the menu bar item and approve the sign‑in in your browser. Cursor's command-line tool is installed if you don't have it.
+
+   <img src="docs/screens/connect-cursor.png" width="460" alt="The Connect Cursor window with its three steps">
+
+   ![Cursor tapped on the AI layer](docs/screens/ai-cursor.png)
 4. **Local weather** (optional). Set `"location": {"auto": true}` in `settings.json`, restart the app and allow location when macOS asks. Coordinates are rounded to 0.1° (about 11 km), saved locally, and sent in that rounded form to Open‑Meteo to fetch the forecast. Otherwise the coordinates of the city set in `settings.json` are sent. To send nothing at all, remove the temperature and weather tiles from the Status layer.
 
-Running `install.sh` again updates everything in place. It keeps your own `profiles.json` and `settings.json`. Use `./scripts/install.sh --reset-profiles` to go back to the default layout.
+Running `install.sh` again updates everything in place. It keeps a `profiles.json` you have edited, and your `settings.json`. Use `./scripts/install.sh --reset-profiles` to go back to the default layout.
 
 ## Uninstall
 
@@ -117,6 +132,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
      • Codex: codex app-server                    ▲                                  draws the layer with the
      • Cursor: cursor-agent /usage (20 min)       │                                  private Touch Bar API
      • BTC / FX / weather                         │
+     • Claude: claude -p /usage (every minute)    │
    Claude Code (while you use it) ────────────────┘ status line → rate_limits only, between the checks
 ```
 
@@ -130,7 +146,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
 
 ### Customize your layers
 
-Your own copies live in `~/Library/Application Support/touchbar-layers/`. Updates never overwrite them (`install.sh --reset-profiles` restores the defaults). After editing, close the layer and open it again from normal to apply; new market tiles get their first value within five minutes.
+Your own copies live in `~/Library/Application Support/touchbar-layers/`. Updates never overwrite a file you have changed; an unchanged `profiles.json` follows the new default (`install.sh --reset-profiles` restores the defaults). After editing, close the layer and open it again from normal to apply; new market tiles get their first value within five minutes.
 
 **`profiles.json`** lists the layers and the tiles on each. Tile types: `tools` (the whole AI layer), `quota`, `appIcon`, `value`, `clock`, `vpn`, `disk`, `battery`, `weatherIcon`, `flexibleSpace`, `text`. Every tile can have `onTap` and `onLongPress` actions (`launchApp`, `openURL`, `refreshQuota`, `switchProfile`).
 
@@ -148,6 +164,8 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 - `flexibleSpace` pushes the tiles around it apart, which is how the Status layer gets its left, centre and right groups.
 
 **Language.** The app and its install scripts follow your system language (25 languages, English otherwise). To use another one, pick it under **Language** in the menu bar item.
+
+![Status layer in Urdu](docs/screens/status-urdu.png)
 
 **`settings.json`** controls weather: `"location": {"auto": true}` to follow your Mac's location, or `"auto": false` with a fixed `"weather": {"name": "Berlin", "lat": 52.52, "lon": 13.41}`.
 
@@ -180,9 +198,13 @@ Project layout:
 app/Sources/        Swift app: private Touch Bar wrapper, layers, tiles
 ai-quota.mjs        collector daemon (Codex, Claude, market data, weather)
 lib/                pure functions, covered by tests
-scripts/            install, uninstall, restore of old Touch Bar settings, Claude probe and status line
+scripts/            install, uninstall, restore of old Touch Bar settings, Claude Code status line
 config/             default profiles and settings
 ```
+
+## Credits
+
+[Genesius001](https://github.com/Genesius001) wrote the original [TouchBar Layers](https://github.com/Genesius001/touchbar-layers). [Saad Tahir](https://github.com/saadtahir-dev) maintains this edition. Please report problems with this edition [here](https://github.com/saadtahir-dev/touchbar-ai-limits/issues), not to the original project.
 
 ## Contributing
 
