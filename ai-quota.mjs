@@ -8,9 +8,8 @@
 //   node ai-quota.mjs --json                 показать кэш
 //
 // Источники: --claude-source statusline|codexbar  --codex-source app-server|codexbar
-// Правила: связку ключей (Keychain) и токены не трогаем вообще. Claude берём из строки состояния Claude Code
-// (scripts/claude-statusline.mjs пишет только проценты и время сброса).
-// Эндпоинт Claude опрашивается не чаще раза в 5 минут, после 429 пауза удваивается до часа.
+// Правила: связку ключей (Keychain) и токены не трогаем вообще. Claude берём из `claude -p /usage` (без расхода лимита),
+// а между опросами из строки состояния Claude Code (scripts/claude-statusline.mjs пишет только проценты и время сброса).
 
 import { execFile, spawn } from 'node:child_process';
 import { promises as fs, existsSync } from 'node:fs';
@@ -18,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  normalizeClaude, claudeStatuslineToUsage, normalizeCodex, normalizeCodexBar, normalizeCursor, renderTile,
+  normalizeClaude, claudeStatuslineToUsage, claudeUsageText, normalizeCodex, normalizeCodexBar, normalizeCursor, renderTile,
 } from './lib/quota-core.mjs';
 import { SOURCES, parseSource, marketNeeds, parseSpot, parseFxRate, parseWeather, mergeField } from './lib/monitor-core.mjs';
 
@@ -28,6 +27,9 @@ const MONITOR_FILE = path.join(CACHE_DIR, 'monitor.json');
 const CLAUDE_STATUSLINE_FILE = path.join(CACHE_DIR, 'claude-statusline.json');
 const CURSOR_CONNECTED = path.join(os.homedir(), 'Library/Application Support/touchbar-layers/cursor-connected');
 const CURSOR_BIN = path.join(os.homedir(), '.local/bin/cursor-agent');
+const CLAUDE_BIN = path.join(os.homedir(), '.local/bin/claude');
+const PROBE_DIR = path.join(os.homedir(), 'Library/Application Support/touchbar-layers/probe');
+const CLAUDE_INTERVAL_MS = 60_000; // /usage is free and fast, so Claude is checked more often than the rest
 const CURSOR_INTERVAL_MS = 20 * 60_000; // each read starts the tool for about 10 s, and the app greys out data after 30 min
 const SETTINGS_FILE = new URL('./config/settings.json', import.meta.url);
 const PROFILES_FILE = new URL('./config/profiles.json', import.meta.url);
@@ -79,11 +81,12 @@ function merge(prev, result, now) {
 }
 
 // ---------- helpers ----------
-function run(cmd, args, { timeout = 15000 } = {}) {
+function run(cmd, args, { timeout = 15000, cwd } = {}) {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout, maxBuffer: 4 << 20, encoding: 'utf8' }, (err, stdout, stderr) => {
+    const p = execFile(cmd, args, { timeout, cwd, maxBuffer: 4 << 20, encoding: 'utf8' }, (err, stdout, stderr) => {
       resolve({ code: err ? (err.code ?? 1) : 0, killed: !!err?.killed, stdout, stderr });
     });
+    p.stdin?.end(); // claude -p waits for piped input otherwise
   });
 }
 
@@ -95,7 +98,20 @@ async function which(name) {
   return null;
 }
 
-// ---------- Claude: строка состояния Claude Code (основной источник) ----------
+// ---------- Claude: `claude -p /usage`, the whole account (web, apps and other devices too), no tokens used ----------
+async function fetchClaudeUsage() {
+  const source = 'claude-usage';
+  const bin = existsSync(CLAUDE_BIN) ? CLAUDE_BIN : await which('claude');
+  if (!bin) return { ok: false, error: 'claude_not_found', source };
+  await fs.mkdir(PROBE_DIR, { recursive: true });
+  // An empty folder and no settings: no hooks, plugins or project files are loaded.
+  const r = await run(bin, ['-p', '/usage', '--setting-sources', '', '--no-session-persistence'], { timeout: 30_000, cwd: PROBE_DIR });
+  if (r.code !== 0) return { ok: false, error: 'no_answer', source };
+  const { windows } = normalizeClaude(claudeUsageText(r.stdout));
+  return windows.length ? { ok: true, windows, source } : { ok: false, error: 'no_windows', source };
+}
+
+// ---------- Claude: строка состояния Claude Code (между опросами и если /usage недоступен) ----------
 // Файл пишет scripts/claude-statusline.mjs, когда Claude Code обновляет строку состояния.
 async function fetchClaudeStatusline() {
   let d;
@@ -244,7 +260,14 @@ async function collect(args) {
   if (want('claude')) {
     tasks.push((async () => {
       if (args.claudeSource === 'statusline') {
-        cache.providers.claude = merge(cache.providers.claude, await fetchClaudeStatusline(), now);
+        const prev = cache.providers.claude;
+        let r = args.statuslineOnly ? null : await fetchClaudeUsage();
+        if (!r?.ok) {
+          const s = await fetchClaudeStatusline();
+          // Never replace a newer number with an older status line.
+          if (!s.ok || !prev?.fetchedAt || Date.parse(s.fetchedAt) >= Date.parse(prev.fetchedAt)) r = s;
+        }
+        if (r) cache.providers.claude = merge(prev, r, now);
       } else if (args.claudeSource === 'codexbar') {
         cache.providers.claude = merge(cache.providers.claude, await fetchCodexBar('claude'), now);
       }
@@ -303,12 +326,15 @@ async function main() {
         try { await collect({ ...args, only: 'cursor' }); } catch (e) { console.error('cursor refresh failed:', e?.message); }
       }
       const until = Date.now() + args.interval * 1000;
+      let claudeAt = Date.now();
       while (Date.now() < until) {
         await new Promise((r) => setTimeout(r, 15_000));
         const m = await statuslineMtime();
-        if (args.claudeSource === 'statusline' && m !== seen) {
+        const due = Date.now() - claudeAt >= CLAUDE_INTERVAL_MS;
+        if (args.claudeSource === 'statusline' && (due || m !== seen)) {
           seen = m;
-          try { await collect({ ...args, only: 'claude' }); } catch (e) { console.error('claude refresh failed:', e?.message); }
+          if (due) claudeAt = Date.now();
+          try { await collect({ ...args, only: 'claude', statuslineOnly: !due }); } catch (e) { console.error('claude refresh failed:', e?.message); }
         }
       }
     }
