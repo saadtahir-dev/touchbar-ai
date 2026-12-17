@@ -23,7 +23,15 @@
 
 Нужны: Node.js 18+ (с nodejs.org, Homebrew или любой в `PATH`; либо путь в `TBL_NODE`) и Command Line Tools (`xcode-select --install`).
 
-Готовой сборки пока нет, программа собирается на вашем Маке:
+Готовая сборка из последнего релиза, без компиляции:
+
+```bash
+cd ~/Downloads
+curl -fLO https://github.com/saadtahir-dev/touchbar-ai-limits/releases/latest/download/touchbar-layers.zip
+unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
+```
+
+Приложение подписано ad‑hoc, но не заверено Apple: если скачать архив браузером, macOS может не дать его запустить, поэтому скачивайте командой выше. Из исходников:
 
 ```bash
 git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git

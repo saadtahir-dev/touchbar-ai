@@ -85,14 +85,24 @@ If there has never been any data the tile says `N/A`. It never pretends you have
 ## Requirements
 
 - MacBook Pro with a Touch Bar and Apple Silicon (the build targets arm64), macOS 15 (developed and tested on 15.8 / M1).
-- Command Line Tools for Xcode (`xcode-select --install`): they provide `/usr/bin/python3`, and `swiftc`, which builds the app.
+- Command Line Tools for Xcode (`xcode-select --install`): they provide `/usr/bin/python3`, and `swiftc` when you build from source.
 - Node.js 18+ (from nodejs.org, Homebrew, or anywhere on your `PATH`; or set `TBL_NODE=/path/to/node`).
 - For Codex limits: the ChatGPT desktop app or the `codex` CLI, signed in.
 - For Claude limits: the Claude desktop app (it ships Claude Code) and a one‑time sign‑in to Claude Code in Terminal.
 
 ## Install
 
-There is no ready-built download yet, so the app is built on your Mac:
+**From the latest release** (prebuilt app, no Swift build):
+
+```bash
+cd ~/Downloads
+curl -fLO https://github.com/saadtahir-dev/touchbar-ai-limits/releases/latest/download/touchbar-layers.zip
+unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
+```
+
+The prebuilt app is ad‑hoc signed but not notarized by Apple. Downloading with `curl` as above works as is; if you download the zip in a browser instead, macOS may refuse to start the app, so use the commands above or build from source.
+
+**From source:**
 
 ```bash
 git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git
