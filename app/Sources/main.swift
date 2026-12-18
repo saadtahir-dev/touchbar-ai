@@ -304,7 +304,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     // MARK: значок в Control Strip и меню в строке меню
 
     func cycleButton() -> NSButton {
-        let button = NSButton(title: "TBL", target: self, action: #selector(cycle))
+        let button = NSButton(image: MenuBarIcon.image, target: self, action: #selector(cycle))
         button.setAccessibilityLabel(tr("Touch Bar layers"))
         button.widthAnchor.constraint(equalToConstant: 55).isActive = true // default 72 pushes the last app icon out
         return button
