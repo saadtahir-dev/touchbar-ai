@@ -27,19 +27,23 @@ fi
 [ -n "$NODE" ] || NODE="$(command -v node || true)"
 # Готовое приложение из релиза (prebuilt/) ставим без сборки; иначе собираем из исходников.
 PREBUILT="$ROOT/prebuilt/TouchBarLayers.app"
+# Use the ready-made app only if it has code for this Mac's chip (Apple Silicon or Intel); otherwise build it here.
+. "$ROOT/scripts/arch.sh"
+USE_PREBUILT=0
+if [ -d "$PREBUILT" ] && app_runs_here "$PREBUILT"; then USE_PREBUILT=1; fi
 UIDN="$(id -u)"
 TBL_RES="$ROOT/app/Resources"; . "$ROOT/scripts/l10n.sh"
 say() { printf '• '; t "$@"; }
 
 [ -n "$NODE" ] && [ -x "$NODE" ] || { t need "Node.js 18+ (nodejs.org, TBL_NODE)" >&2; exit 1; }
 [ -x /usr/bin/python3 ] || { t need "python3 (Xcode Command Line Tools)" >&2; exit 1; }
-[ -d "$PREBUILT" ] || command -v swiftc >/dev/null || { t need "swiftc (Xcode Command Line Tools)" >&2; exit 1; }
+[ "$USE_PREBUILT" = 1 ] || command -v swiftc >/dev/null || { t need "swiftc (Xcode Command Line Tools)" >&2; exit 1; }
 
 mkdir -p "$SUPPORT/bin" "$SUPPORT/probe" "$AGENTS" "$HOME/Library/Logs"
 
 # 1. Приложение.
 say app
-if [ -d "$PREBUILT" ]; then
+if [ "$USE_PREBUILT" = 1 ]; then
   rm -rf "$APP.new" && cp -R "$PREBUILT" "$APP.new"
 else
   "$ROOT/scripts/build-app.sh" >/dev/null
@@ -69,9 +73,25 @@ start_agents() {
   done
 }
 # Проверяем, что агенты действительно запущены: иначе сообщаем об ошибке и выходим с ненулевым кодом.
+# Загружен ещё не значит работает: процесс может падать при каждом запуске (например, приложение собрано
+# не для этого чипа), и launchd тогда держит его в «spawn scheduled». Долгоживущие агенты ждём до 5 с.
 verify_agents() {
-  local bad=""
-  for a in $AGENT_LIST; do launchctl print "gui/$UIDN/com.touchbarlayers.$a" >/dev/null 2>&1 || bad="${bad:+$bad, }$a"; done
+  local bad="" a i s st
+  for a in $AGENT_LIST; do
+    st=""
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      s="$(launchctl print "gui/$UIDN/com.touchbarlayers.$a" 2>/dev/null)" || break
+      [[ "$s" =~ state\ =\ ([a-z\ ]+) ]] && st="${BASH_REMATCH[1]}"  # первая строка state — состояние самой задачи
+      if [ "$st" = running ]; then break; fi
+      sleep 0.5
+    done
+    if [ -z "$s" ]; then
+      bad="$bad $a"
+    elif [ "$st" != running ]; then
+      bad="$bad $a"
+      if [[ "$s" =~ last\ exit\ code\ =\ ([0-9]+(:\ [A-Z_]+)?) ]]; then bad="$bad (launchd: last exit code ${BASH_REMATCH[1]})"; fi
+    fi
+  done
   if [ -n "$bad" ]; then
     t agents_failed "$bad" "~/Library/Logs/touchbar-layers-*.log" >&2
     return 1

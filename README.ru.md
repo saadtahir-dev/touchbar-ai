@@ -4,7 +4,7 @@
 
 > **Расширенная версия [TouchBar Layers](https://github.com/Genesius001/touchbar-layers), автор оригинала [Genesius001](https://github.com/Genesius001).** Эти изменения [предложены и в исходный проект](https://github.com/Genesius001/touchbar-layers/pulls?q=is%3Apr+author%3Asaadtahir-dev). На Маке программа по-прежнему называется TouchBar Layers и заменяет оригинал; чтобы вернуться, установите оригинал командой `./scripts/install.sh --reset-profiles`.
 
-**Лимиты ChatGPT Codex и Claude прямо на Touch Bar вашего MacBook.** Сколько осталось и когда сбросится видно одним взглядом. Штатный Touch Bar остаётся как есть, а кнопка TBL в Control Strip открывает ещё слои: статус и приложения. macOS 15, Apple Silicon.
+**Лимиты ChatGPT Codex и Claude прямо на Touch Bar вашего MacBook.** Сколько осталось и когда сбросится видно одним взглядом. Штатный Touch Bar остаётся как есть, а кнопка TBL в Control Strip открывает ещё слои: статус и приложения. macOS 15, Apple Silicon или Intel.
 
 Нажатие TBL открывает панель, следующие нажатия меняют слои по кругу: AI → Status → Apps → AI. Обычный Touch Bar возвращает только крестик (или пункт «Обычный» в строке меню); слой можно открыть и из строки меню. Язык берётся из системы (25 языков), другой можно выбрать в пункте «Язык» в строке меню. Приложение всегда запускается в обычном режиме.
 
