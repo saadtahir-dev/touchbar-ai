@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursorを接続しました。AIレイヤーを開くと使用状況が表示されます。";
 "Done" = "完了";
 "Try Again" = "やり直す";
+
+"%@ plan" = "%@プラン";
+"%d%% left" = "残り%d%%";
+"5-hour" = "5時間";
+"AI limits" = "AIの上限";
+"Monthly" = "月間";
+"No data yet" = "まだデータがありません";
+"Off" = "オフ";
+"Refresh now" = "今すぐ更新";
+"resets %@" = "%@にリセット";
+"resetting" = "リセット中";
+"Settings" = "設定";
+"Show your Cursor plan usage too" = "Cursorプランの使用量も表示";
+"Touch Bar layer" = "Touch Barレイヤー";
+"Updated %@ ago" = "%@前に更新";
+"Weekly" = "週間";
+"Claude open · checking every minute" = "Claude起動中 · 毎分チェック";
+"Claude closed · checking every 5 min" = "Claude終了 · 5分ごとにチェック";

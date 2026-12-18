@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "เชื่อมต่อ Cursor แล้ว เปิดเลเยอร์ AI เพื่อดูการใช้งานของคุณ";
 "Done" = "เสร็จสิ้น";
 "Try Again" = "ลองอีกครั้ง";
+
+"%@ plan" = "แพ็กเกจ %@";
+"%d%% left" = "เหลือ %d%%";
+"5-hour" = "5 ชั่วโมง";
+"AI limits" = "ขีดจำกัด AI";
+"Monthly" = "รายเดือน";
+"No data yet" = "ยังไม่มีข้อมูล";
+"Off" = "ปิด";
+"Refresh now" = "รีเฟรชเลย";
+"resets %@" = "รีเซ็ต %@";
+"resetting" = "กำลังรีเซ็ต";
+"Settings" = "การตั้งค่า";
+"Show your Cursor plan usage too" = "แสดงการใช้แพ็กเกจ Cursor ด้วย";
+"Touch Bar layer" = "เลเยอร์ Touch Bar";
+"Updated %@ ago" = "อัปเดตเมื่อ %@ ที่แล้ว";
+"Weekly" = "รายสัปดาห์";
+"Claude open · checking every minute" = "Claude เปิดอยู่ · ตรวจทุกนาที";
+"Claude closed · checking every 5 min" = "Claude ปิดอยู่ · ตรวจทุก 5 นาที";

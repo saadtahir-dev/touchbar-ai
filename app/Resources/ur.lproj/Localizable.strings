@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "‏Cursor منسلک ہو گیا ہے۔ اپنا استعمال دیکھنے کے لیے AI تہہ کھولیں۔";
 "Done" = "ہو گیا";
 "Try Again" = "دوبارہ کوشش کریں";
+
+"%@ plan" = "%@ پلان";
+"%d%% left" = "%d%% باقی";
+"5-hour" = "5 گھنٹے";
+"AI limits" = "AI حدیں";
+"Monthly" = "ماہانہ";
+"No data yet" = "ابھی کوئی ڈیٹا نہیں";
+"Off" = "بند";
+"Refresh now" = "ابھی ریفریش کریں";
+"resets %@" = "%@ پر ری سیٹ";
+"resetting" = "ری سیٹ ہو رہا ہے";
+"Settings" = "سیٹنگز";
+"Show your Cursor plan usage too" = "Cursor پلان کا استعمال بھی دکھائیں";
+"Touch Bar layer" = "ٹچ بار کی تہ";
+"Updated %@ ago" = "%@ پہلے اپ ڈیٹ ہوا";
+"Weekly" = "ہفتہ وار";
+"Claude open · checking every minute" = "Claude کھلا ہے · ہر منٹ چیک";
+"Claude closed · checking every 5 min" = "Claude بند ہے · ہر 5 منٹ چیک";

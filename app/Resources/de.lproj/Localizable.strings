@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor ist verbunden. Öffne die AI-Ebene, um deine Nutzung zu sehen.";
 "Done" = "Fertig";
 "Try Again" = "Erneut versuchen";
+
+"%@ plan" = "%@-Tarif";
+"%d%% left" = "Noch %d %%";
+"5-hour" = "5 Stunden";
+"AI limits" = "KI-Limits";
+"Monthly" = "Monatlich";
+"No data yet" = "Noch keine Daten";
+"Off" = "Aus";
+"Refresh now" = "Jetzt aktualisieren";
+"resets %@" = "Reset %@";
+"resetting" = "wird zurückgesetzt";
+"Settings" = "Einstellungen";
+"Show your Cursor plan usage too" = "Auch die Nutzung deines Cursor-Tarifs anzeigen";
+"Touch Bar layer" = "Touch Bar-Ebene";
+"Updated %@ ago" = "Vor %@ aktualisiert";
+"Weekly" = "Wöchentlich";
+"Claude open · checking every minute" = "Claude geöffnet · Prüfung jede Minute";
+"Claude closed · checking every 5 min" = "Claude geschlossen · Prüfung alle 5 Min.";

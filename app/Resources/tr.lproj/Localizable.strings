@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor bağlandı. Kullanımınızı görmek için AI katmanını açın.";
 "Done" = "Bitti";
 "Try Again" = "Yeniden Dene";
+
+"%@ plan" = "%@ planı";
+"%d%% left" = "%%%d kaldı";
+"5-hour" = "5 saat";
+"AI limits" = "AI limitleri";
+"Monthly" = "Aylık";
+"No data yet" = "Henüz veri yok";
+"Off" = "Kapalı";
+"Refresh now" = "Şimdi yenile";
+"resets %@" = "sıfırlanma %@";
+"resetting" = "sıfırlanıyor";
+"Settings" = "Ayarlar";
+"Show your Cursor plan usage too" = "Cursor planı kullanımını da göster";
+"Touch Bar layer" = "Touch Bar katmanı";
+"Updated %@ ago" = "%@ önce güncellendi";
+"Weekly" = "Haftalık";
+"Claude open · checking every minute" = "Claude açık · her dakika kontrol";
+"Claude closed · checking every 5 min" = "Claude kapalı · 5 dakikada bir kontrol";

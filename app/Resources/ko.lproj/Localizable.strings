@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor가 연결되었습니다. AI 레이어를 열어 사용량을 확인하십시오.";
 "Done" = "완료";
 "Try Again" = "다시 시도";
+
+"%@ plan" = "%@ 요금제";
+"%d%% left" = "%d%% 남음";
+"5-hour" = "5시간";
+"AI limits" = "AI 한도";
+"Monthly" = "월간";
+"No data yet" = "아직 데이터 없음";
+"Off" = "끔";
+"Refresh now" = "지금 새로 고침";
+"resets %@" = "%@에 초기화";
+"resetting" = "초기화 중";
+"Settings" = "설정";
+"Show your Cursor plan usage too" = "Cursor 요금제 사용량도 표시";
+"Touch Bar layer" = "Touch Bar 레이어";
+"Updated %@ ago" = "%@ 전에 업데이트됨";
+"Weekly" = "주간";
+"Claude open · checking every minute" = "Claude 열림 · 매분 확인";
+"Claude closed · checking every 5 min" = "Claude 닫힘 · 5분마다 확인";

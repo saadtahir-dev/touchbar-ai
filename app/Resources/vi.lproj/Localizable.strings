@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Đã kết nối Cursor. Mở lớp AI để xem mức sử dụng.";
 "Done" = "Xong";
 "Try Again" = "Thử lại";
+
+"%@ plan" = "Gói %@";
+"%d%% left" = "Còn %d%%";
+"5-hour" = "5 giờ";
+"AI limits" = "Giới hạn AI";
+"Monthly" = "Hằng tháng";
+"No data yet" = "Chưa có dữ liệu";
+"Off" = "Tắt";
+"Refresh now" = "Làm mới ngay";
+"resets %@" = "đặt lại %@";
+"resetting" = "đang đặt lại";
+"Settings" = "Cài đặt";
+"Show your Cursor plan usage too" = "Hiển thị cả mức dùng gói Cursor của bạn";
+"Touch Bar layer" = "Lớp Touch Bar";
+"Updated %@ ago" = "Cập nhật %@ trước";
+"Weekly" = "Hằng tuần";
+"Claude open · checking every minute" = "Claude đang mở · kiểm tra mỗi phút";
+"Claude closed · checking every 5 min" = "Claude đã đóng · kiểm tra mỗi 5 phút";

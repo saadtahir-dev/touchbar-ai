@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor este conectat. Deschideți stratul AI pentru a vedea utilizarea.";
 "Done" = "Gata";
 "Try Again" = "Încercați din nou";
+
+"%@ plan" = "Plan %@";
+"%d%% left" = "%d%% rămas";
+"5-hour" = "5 ore";
+"AI limits" = "Limite AI";
+"Monthly" = "Lunar";
+"No data yet" = "Încă nu există date";
+"Off" = "Dezactivat";
+"Refresh now" = "Reîmprospătează acum";
+"resets %@" = "resetare %@";
+"resetting" = "se resetează";
+"Settings" = "Setări";
+"Show your Cursor plan usage too" = "Arată și utilizarea planului Cursor";
+"Touch Bar layer" = "Strat Touch Bar";
+"Updated %@ ago" = "Actualizat acum %@";
+"Weekly" = "Săptămânal";
+"Claude open · checking every minute" = "Claude deschis · verificare în fiecare minut";
+"Claude closed · checking every 5 min" = "Claude închis · verificare la 5 min";

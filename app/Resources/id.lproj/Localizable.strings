@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor terhubung. Buka lapisan AI untuk melihat penggunaan Anda.";
 "Done" = "Selesai";
 "Try Again" = "Coba Lagi";
+
+"%@ plan" = "Paket %@";
+"%d%% left" = "Sisa %d%%";
+"5-hour" = "5 jam";
+"AI limits" = "Batas AI";
+"Monthly" = "Bulanan";
+"No data yet" = "Belum ada data";
+"Off" = "Mati";
+"Refresh now" = "Segarkan sekarang";
+"resets %@" = "reset %@";
+"resetting" = "sedang direset";
+"Settings" = "Pengaturan";
+"Show your Cursor plan usage too" = "Tampilkan juga penggunaan paket Cursor Anda";
+"Touch Bar layer" = "Lapisan Touch Bar";
+"Updated %@ ago" = "Diperbarui %@ lalu";
+"Weekly" = "Mingguan";
+"Claude open · checking every minute" = "Claude terbuka · cek tiap menit";
+"Claude closed · checking every 5 min" = "Claude tertutup · cek tiap 5 menit";

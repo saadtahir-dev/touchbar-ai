@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor під’єднано. Відкрийте шар AI, щоб побачити використання.";
 "Done" = "Готово";
 "Try Again" = "Повторити";
+
+"%@ plan" = "План %@";
+"%d%% left" = "Залишилось %d%%";
+"5-hour" = "5 годин";
+"AI limits" = "Ліміти AI";
+"Monthly" = "Місяць";
+"No data yet" = "Даних поки немає";
+"Off" = "Вимк.";
+"Refresh now" = "Оновити";
+"resets %@" = "скидання %@";
+"resetting" = "скидається";
+"Settings" = "Налаштування";
+"Show your Cursor plan usage too" = "Показувати також використання плану Cursor";
+"Touch Bar layer" = "Шар Touch Bar";
+"Updated %@ ago" = "Оновлено %@ тому";
+"Weekly" = "Тиждень";
+"Claude open · checking every minute" = "Claude відкрито · перевірка щохвилини";
+"Claude closed · checking every 5 min" = "Claude закрито · перевірка кожні 5 хв";

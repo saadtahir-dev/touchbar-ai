@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor 已连接。打开 AI 图层即可查看用量。";
 "Done" = "完成";
 "Try Again" = "重试";
+
+"%@ plan" = "%@ 套餐";
+"%d%% left" = "剩余 %d%%";
+"5-hour" = "5 小时";
+"AI limits" = "AI 限额";
+"Monthly" = "每月";
+"No data yet" = "暂无数据";
+"Off" = "关闭";
+"Refresh now" = "立即刷新";
+"resets %@" = "%@ 重置";
+"resetting" = "正在重置";
+"Settings" = "设置";
+"Show your Cursor plan usage too" = "同时显示 Cursor 套餐用量";
+"Touch Bar layer" = "触控栏图层";
+"Updated %@ ago" = "%@前更新";
+"Weekly" = "每周";
+"Claude open · checking every minute" = "Claude 已打开 · 每分钟检查";
+"Claude closed · checking every 5 min" = "Claude 已关闭 · 每 5 分钟检查";

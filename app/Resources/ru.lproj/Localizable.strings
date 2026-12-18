@@ -19,3 +19,21 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor подключён. Откройте слой AI, чтобы увидеть расход.";
 "Done" = "Готово";
 "Try Again" = "Повторить";
+
+"%@ plan" = "План %@";
+"%d%% left" = "Осталось %d%%";
+"5-hour" = "5 часов";
+"AI limits" = "Лимиты AI";
+"Monthly" = "Месяц";
+"No data yet" = "Пока нет данных";
+"Off" = "Выкл.";
+"Refresh now" = "Обновить";
+"resets %@" = "сброс %@";
+"resetting" = "сбрасывается";
+"Settings" = "Настройки";
+"Show your Cursor plan usage too" = "Показывать и расход плана Cursor";
+"Touch Bar layer" = "Слой Touch Bar";
+"Updated %@ ago" = "Обновлено %@ назад";
+"Weekly" = "Неделя";
+"Claude open · checking every minute" = "Claude открыт · проверка каждую минуту";
+"Claude closed · checking every 5 min" = "Claude закрыт · проверка каждые 5 мин";
