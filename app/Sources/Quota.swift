@@ -16,6 +16,7 @@ struct QuotaProvider: Decodable {
     let windows: [QuotaWindow]?
     let fetchedAt: String?
     let error: String?
+    let plan: String?
 }
 
 struct QuotaCache: Decodable {

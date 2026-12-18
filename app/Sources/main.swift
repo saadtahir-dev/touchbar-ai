@@ -1,8 +1,10 @@
 // TouchBar Layers — адаптер отрисовки Touch Bar.
 // The stock Touch Bar stays as it is. A TBL button in the Control Strip opens a panel and cycles
 // its layers until the close box is tapped. The app never changes macOS Touch Bar settings.
+// The menu bar icon opens the limits panel (Panel.swift). On a Mac without a Touch Bar that panel is the whole app.
 
 import AppKit
+import SwiftUI
 
 // Обёртка элемента: короткое и долгое нажатие из конфигурации или замыкания.
 final class TapView: NSView {
@@ -55,7 +57,11 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     var visibilityObservation: NSKeyValueObservation?
     var trayItem: NSCustomTouchBarItem?
     var statusItem: NSStatusItem?
-    lazy var cursorWizard = MainActor.assumeIsolated { CursorWizard { [weak self] in self?.updateStatusMenu() } }
+    // TBL_NO_TOUCHBAR=1 tries the panel-only mode on a Mac that has a Touch Bar.
+    let touchBar = PrivateTB.available && ProcessInfo.processInfo.environment["TBL_NO_TOUCHBAR"] == nil && TouchBarHardware.present
+    lazy var panel = MainActor.assumeIsolated { PanelModel(touchBar: touchBar) }
+    let popover = NSPopover()
+    lazy var cursorWizard = MainActor.assumeIsolated { CursorWizard { [weak self] in self?.updatePanel() } }
     var items: [NSTouchBarItem.Identifier: NSTouchBarItem] = [:]
     var quotaViews: [QuotaView] = []
     var toolsViews: [ToolsView] = []
@@ -71,9 +77,11 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     var tick: Timer?
 
     func applicationDidFinishLaunching(_ n: Notification) {
-        guard PrivateTB.available else { log("private Touch Bar API not available"); NSApp.terminate(nil); return }
         loadConfig()
         setupStatusItem()
+        watchQuota()
+        tick = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.refreshQuota(); self?.refreshMonitorData() }
+        guard touchBar else { log("started without a Touch Bar: menu bar panel only"); return }
         setupTray()
 
         NotificationCenter.default.addObserver(forName: .tblSwitchProfile, object: nil, queue: .main) { [weak self] n in
@@ -90,9 +98,6 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
         ws.addObserver(self, selector: #selector(reapply), name: NSWorkspace.screensDidWakeNotification, object: nil)
         ws.addObserver(self, selector: #selector(reapply), name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
 
-        watchQuota()
-        // Раз в 30 с пересчитываем «время до сброса» и устаревание (без перерисовки, если ничего не изменилось).
-        tick = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.refreshQuota(); self?.refreshMonitorData() }
         // Время, VPN, батарея — раз в 5 с.
         fastTick = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.refreshLocal() }
         if LocationTracker.enabledInSettings() { location = LocationTracker(); location?.start() }
@@ -147,7 +152,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     }
 
     func apply() {
-        updateStatusMenu()
+        updatePanel()
         guard let p = profile(active) else {
             closePanel()
             // Our own dismiss leaves the TBL button hidden; the close box brings it back by itself.
@@ -260,6 +265,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     // MARK: данные лимитов
 
     func refreshQuota() {
+        if popover.isShown { MainActor.assumeIsolated { panel.reload() } }
         guard !quotaViews.isEmpty || !toolsViews.isEmpty else { return }
         let cache = QuotaLogic.load()
         quotaViews.forEach { $0.update(cache) }
@@ -313,55 +319,44 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     }
 
     func setupStatusItem() {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        updateStatusMenu()
+        let si = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        si.button?.image = MenuBarIcon.image
+        si.button?.setAccessibilityLabel(tr("AI limits"))
+        si.button?.target = self
+        si.button?.action = #selector(togglePopover(_:))
+        statusItem = si
+        MainActor.assumeIsolated {
+            panel.pickLayer = { [weak self] id in self?.select(id) }
+            panel.pickLanguage = { [weak self] code in self?.pickLanguage(code) }
+            panel.connectCursor = { [weak self] in self?.popover.performClose(nil); self?.toggleCursor() }
+            popover.behavior = .transient
+            let host = NSHostingController(rootView: LimitsPanel(model: panel))
+            host.sizingOptions = .preferredContentSize
+            popover.contentViewController = host
+        }
+        updatePanel()
     }
 
-    func updateStatusMenu() {
-        guard let si = statusItem else { return }
-        si.button?.title = active.map { "TBL--\(tr(profile($0)?.name ?? $0))" } ?? "TBL"
-        let m = NSMenu()
-        let normal = NSMenuItem(title: tr("Normal"), action: #selector(pick(_:)), keyEquivalent: "")
-        normal.target = self
-        normal.state = active == nil ? .on : .off
-        m.addItem(normal)
-        for p in config.profiles {
-            let it = NSMenuItem(title: tr(p.name), action: #selector(pick(_:)), keyEquivalent: "")
-            it.representedObject = p.id
-            it.target = self
-            it.state = p.id == active ? .on : .off
-            m.addItem(it)
-        }
-        m.addItem(.separator())
-        let lang = NSMenuItem(title: tr("Language"), action: nil, keyEquivalent: "")
-        lang.image = NSImage(systemSymbolName: "globe", accessibilityDescription: nil) // findable in any language
-        lang.submenu = NSMenu()
-        for code in [nil] + Language.all {
-            let it = NSMenuItem(title: code.map(Language.name) ?? tr("System default"), action: #selector(pickLanguage(_:)), keyEquivalent: "")
-            it.representedObject = code
-            it.target = self
-            it.state = code == Language.picked ? .on : .off
-            lang.submenu?.addItem(it)
-        }
-        m.addItem(lang)
-        if Cursor.installed {
-            let c = NSMenuItem(title: tr(Cursor.connected ? "Disconnect Cursor" : "Connect Cursor…"), action: #selector(toggleCursor), keyEquivalent: "")
-            c.target = self
-            m.addItem(c)
-        }
-        m.addItem(.separator())
-        let q = NSMenuItem(title: tr("Quit"), action: #selector(quit), keyEquivalent: "q")
-        q.target = self
-        m.addItem(q)
-        si.menu = m
+    @objc func togglePopover(_ sender: NSStatusBarButton) {
+        if popover.isShown { popover.performClose(nil); return }
+        MainActor.assumeIsolated { panel.reload() }
+        popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
     }
 
-    @objc func pick(_ sender: NSMenuItem) {
-        select(sender.representedObject as? String)
+    // The panel's Touch Bar section follows the open layer.
+    func updatePanel() {
+        MainActor.assumeIsolated {
+            panel.layers = config.profiles.map { PanelModel.Layer(id: $0.id, name: tr($0.name)) } + [PanelModel.Layer(id: nil, name: tr("Off"))]
+            panel.active = active
+            panel.reload()
+        }
     }
 
-    @objc func pickLanguage(_ sender: NSMenuItem) {
-        Language.pick(sender.representedObject as? String)
+    func pickLanguage(_ code: String?) {
+        Language.pick(code)
+        updatePanel()
+        guard touchBar else { return }
         trayItem?.view.setAccessibilityLabel(tr("Touch Bar layers"))
         closePanel()
         apply()
@@ -369,16 +364,28 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
 
     @objc func toggleCursor() {
         if Cursor.connected { Cursor.disconnect() } else { MainActor.assumeIsolated { cursorWizard.show() } }
-        updateStatusMenu()
+        updatePanel()
     }
 
-    @objc func quit() { NSApp.terminate(nil) }
-
     func applicationWillTerminate(_ n: Notification) {
+        guard touchBar else { return }
         visibilityObservation?.invalidate()
         if let b = bar { PrivateTB.dismiss(b) }
         if let t = trayItem { PrivateTB.removeTrayItem(t) }
         PrivateTB.setControlStripPresence(App.trayId, false)
+    }
+}
+
+// Only Macs with a Touch Bar run Apple's TouchBarServer.
+enum TouchBarHardware {
+    static var present: Bool {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+        p.arguments = ["-x", "TouchBarServer"]
+        p.standardOutput = FileHandle.nullDevice
+        guard (try? p.run()) != nil else { return false }
+        p.waitUntilExit()
+        return p.terminationStatus == 0
     }
 }
 

@@ -20,6 +20,7 @@ Free and open source. No paid tools, no Keychain access, no tokens touched.
 - **The stock Touch Bar stays.** A TBL button next to brightness and volume opens the layers, and no macOS Touch Bar or Fn setting is changed.
 - **Claude's limits for the whole account**, including claude.ai and your other devices, checked every minute while Claude Code or the Claude app is open (every 5 minutes otherwise) without using any quota.
 - **Cursor** plan usage (opt-in).
+- **A limits panel in the menu bar.** Click the AI icon to see every limit with its reset time, refresh, switch the Touch Bar layer, or open settings. On a Mac without a Touch Bar the panel is the whole app.
 - **An AI layer that adapts** to the tools you have: one with its limits, or several as logos that open on tap.
 - **25 languages**, following your system.
 - **Automatic location is off by default.**
@@ -49,7 +50,7 @@ _Photos: the original edition, by Genesius001. Screenshots show sample data._
 
 ## More layers
 
-Tap **TBL** in the Control Strip to open the panel, and again to go round AI → Status → Apps → AI. The panel stays in place while its contents change. Only the **x** (or Normal in the menu bar item) returns to normal; the menu bar item can open a layer too. The app always starts in normal.
+Tap **TBL** in the Control Strip to open the panel, and again to go round AI → Status → Apps → AI. The panel stays in place while its contents change. Only the **x** (or Off under Touch Bar layer in the menu bar panel) returns to normal; the panel can open a layer too. The app always starts in normal.
 
 ![The stock Touch Bar with the TBL button next to brightness and volume](docs/screens/normal.png)
 
@@ -114,7 +115,7 @@ Then, once:
 
 1. **Find the TBL button** in the Control Strip. If it is missing, check System Settings → Keyboard → Touch Bar Settings → **Show Control Strip**.
 2. **Sign in to Claude Code once** (only for Claude limits): run `~/.local/bin/claude` in Terminal, with a Claude Pro or Max subscription. Claude's limits show `N/A` until you have signed in.
-3. **Connect Cursor** (optional): choose **Connect Cursor…** in the menu bar item and approve the sign‑in in your browser. Cursor's command-line tool is installed if you don't have it.
+3. **Connect Cursor** (optional): click **Connect Cursor** in the menu bar panel (or Settings › Connect Cursor…) and approve the sign‑in in your browser. Cursor's command-line tool is installed if you don't have it.
 
    <img src="docs/screens/connect-cursor.png" width="460" alt="The Connect Cursor window with its three steps">
 
@@ -135,7 +136,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
 ## How it works
 
 ```
-   Control Strip "TBL" button, menu bar item, x on the panel
+   Control Strip "TBL" button, menu bar panel, x on the panel
      normal → [ 🤖 AI → 📊 Status → 📅 Apps → 🤖 AI … ] → x → normal  (drawn by TouchBarLayers.app)
 
    ai-quota.mjs (Node, every 5 min) ──► ~/Library/Caches/touchbar-layers/*.json ──► TouchBarLayers.app (Swift)
@@ -146,7 +147,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
    Claude Code (while you use it) ────────────────┘ status line → rate_limits only, between the checks
 ```
 
-- **Layers.** The app adds one **TBL** button to the Control Strip and changes no macOS Touch Bar or Fn setting. A tap on it opens the next layer, which is drawn over the bar next to the Control Strip. The x on the panel closes it, and the menu bar item can open a layer directly.
+- **Layers.** The app adds one **TBL** button to the Control Strip and changes no macOS Touch Bar or Fn setting. A tap on it opens the next layer, which is drawn over the bar next to the Control Strip. The x on the panel closes it, and the menu bar panel can open a layer directly.
 - **Upgrading from an older version.** Older versions changed the Touch Bar settings and added Fn buttons (Quick Actions). On the first `install.sh` run the installer undoes that once: it restores your saved Touch Bar settings and removes only those Quick Actions (recognised by their content, other Quick Actions stay). It then prints a hint to run `sudo pkill TouchBarServer`, which is needed for the restored settings to take effect; the script never runs `sudo` itself.
 - **Codex.** `ai-quota.mjs` talks to the local `codex app-server` over JSON‑RPC (`account/rateLimits/read`). The account id in the response is discarded.
 - **Claude.** Every 5 minutes, or every minute while Claude Code or the Claude app is open, `ai-quota.mjs` runs `claude -p /usage`, which reports the whole account, including claude.ai and your other devices, and uses no tokens. It starts Claude Code without a window and exits; if its text cannot be read, the last known numbers stay. Between these checks, Claude Code passes `rate_limits` (5‑hour and 7‑day, percent used and reset time) to its status line command. The status line script saves **only** those numbers, so they update at once while you use Claude Code. TouchBar Layers reads and stores no sign-in tokens.
@@ -173,7 +174,7 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 - Add apps to the Apps layer with `{ "type": "appIcon", "app": "/Applications/Slack.app", "width": 40, "onTap": { "action": "launchApp", "app": "/Applications/Slack.app" } }`. Apps that are not installed are skipped.
 - `flexibleSpace` pushes the tiles around it apart, which is how the Status layer gets its left, centre and right groups.
 
-**Language.** The app and its install scripts follow your system language (25 languages, English otherwise). To use another one, pick it under **Language** in the menu bar item.
+**Language.** The app and its install scripts follow your system language (25 languages, English otherwise). To use another one, pick it under Settings › **Language** in the menu bar panel.
 
 ![Status layer in Urdu](docs/screens/status-urdu.png)
 
