@@ -29,7 +29,6 @@ const CURSOR_CONNECTED = path.join(os.homedir(), 'Library/Application Support/to
 const CURSOR_BIN = path.join(os.homedir(), '.local/bin/cursor-agent');
 const CLAUDE_BIN = path.join(os.homedir(), '.local/bin/claude');
 const PROBE_DIR = path.join(os.homedir(), 'Library/Application Support/touchbar-layers/probe');
-const CLAUDE_INTERVAL_MS = 60_000; // /usage is free and fast, so Claude is checked more often than the rest
 const CURSOR_INTERVAL_MS = 20 * 60_000; // each read starts the tool for about 10 s, and the app greys out data after 30 min
 const SETTINGS_FILE = new URL('./config/settings.json', import.meta.url);
 const PROFILES_FILE = new URL('./config/profiles.json', import.meta.url);
@@ -108,7 +107,8 @@ async function fetchClaudeUsage() {
   const r = await run(bin, ['-p', '/usage', '--setting-sources', '', '--no-session-persistence'], { timeout: 30_000, cwd: PROBE_DIR });
   if (r.code !== 0) return { ok: false, error: 'no_answer', source };
   const { windows } = normalizeClaude(claudeUsageText(r.stdout));
-  return windows.length ? { ok: true, windows, source } : { ok: false, error: 'no_windows', source };
+  // Both windows or nothing: if the text changes and cannot be read, the last known numbers stay on the Touch Bar.
+  return windows.length === 2 ? { ok: true, windows, source } : { ok: false, error: 'unreadable_usage', source };
 }
 
 // ---------- Claude: строка состояния Claude Code (между опросами и если /usage недоступен) ----------
@@ -326,15 +326,13 @@ async function main() {
         try { await collect({ ...args, only: 'cursor' }); } catch (e) { console.error('cursor refresh failed:', e?.message); }
       }
       const until = Date.now() + args.interval * 1000;
-      let claudeAt = Date.now();
       while (Date.now() < until) {
         await new Promise((r) => setTimeout(r, 15_000));
         const m = await statuslineMtime();
-        const due = Date.now() - claudeAt >= CLAUDE_INTERVAL_MS;
-        if (args.claudeSource === 'statusline' && (due || m !== seen)) {
+        if (args.claudeSource === 'statusline' && m !== seen) {
           seen = m;
-          if (due) claudeAt = Date.now();
-          try { await collect({ ...args, only: 'claude', statuslineOnly: !due }); } catch (e) { console.error('claude refresh failed:', e?.message); }
+          // Only the local status line file here: `claude -p /usage` starts Claude Code, so it runs once per interval.
+          try { await collect({ ...args, only: 'claude', statuslineOnly: true }); } catch (e) { console.error('claude refresh failed:', e?.message); }
         }
       }
     }

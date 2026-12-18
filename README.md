@@ -18,7 +18,7 @@ Free and open source. No paid tools, no Keychain access, no tokens touched.
 ## What this edition adds
 
 - **The stock Touch Bar stays.** A TBL button next to brightness and volume opens the layers, and no macOS Touch Bar or Fn setting is changed.
-- **Claude's limits for the whole account**, including claude.ai and your other devices, checked every minute without using any quota.
+- **Claude's limits for the whole account**, including claude.ai and your other devices, checked every 5 minutes without using any quota.
 - **Cursor** plan usage (opt-in).
 - **An AI layer that adapts** to the tools you have: one with its limits, or several as logos that open on tap.
 - **25 languages**, following your system.
@@ -142,14 +142,14 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
      • Codex: codex app-server                    ▲                                  draws the layer with the
      • Cursor: cursor-agent /usage (20 min)       │                                  private Touch Bar API
      • BTC / FX / weather                         │
-     • Claude: claude -p /usage (every minute)    │
+     • Claude: claude -p /usage                  │
    Claude Code (while you use it) ────────────────┘ status line → rate_limits only, between the checks
 ```
 
 - **Layers.** The app adds one **TBL** button to the Control Strip and changes no macOS Touch Bar or Fn setting. A tap on it opens the next layer, which is drawn over the bar next to the Control Strip. The x on the panel closes it, and the menu bar item can open a layer directly.
 - **Upgrading from an older version.** Older versions changed the Touch Bar settings and added Fn buttons (Quick Actions). On the first `install.sh` run the installer undoes that once: it restores your saved Touch Bar settings and removes only those Quick Actions (recognised by their content, other Quick Actions stay). It then prints a hint to run `sudo pkill TouchBarServer`, which is needed for the restored settings to take effect; the script never runs `sudo` itself.
 - **Codex.** `ai-quota.mjs` talks to the local `codex app-server` over JSON‑RPC (`account/rateLimits/read`). The account id in the response is discarded.
-- **Claude.** Every minute `ai-quota.mjs` runs `claude -p /usage`, which reports the whole account, including claude.ai and your other devices, and uses no tokens. Between these checks, Claude Code passes `rate_limits` (5‑hour and 7‑day, percent used and reset time) to its status line command. The status line script saves **only** those numbers, so they update at once while you use Claude Code. TouchBar Layers reads and stores no sign-in tokens.
+- **Claude.** Every 5 minutes `ai-quota.mjs` runs `claude -p /usage`, which reports the whole account, including claude.ai and your other devices, and uses no tokens. It starts Claude Code without a window and exits; if its text cannot be read, the last known numbers stay. Between these checks, Claude Code passes `rate_limits` (5‑hour and 7‑day, percent used and reset time) to its status line command. The status line script saves **only** those numbers, so they update at once while you use Claude Code. TouchBar Layers reads and stores no sign-in tokens.
 - **Cursor.** Only after **Connect Cursor…**: every 20 minutes `cursor-usage.py` starts Cursor's own command-line tool in an empty folder, opens its `/usage` screen and reads the percentage and the reset date. It sends no prompt and reads no token, and the tool is blocked from Documents, Desktop, Downloads, iCloud Drive and your AI skills meanwhile; the tool keeps its own sign‑in. **Disconnect Cursor** stops it. If a new version of the tool changes that screen, the limits turn grey instead of showing wrong numbers.
 - **Status data.** Crypto prices from Coinbase, exchange rates from open.er-api.com, weather from Open‑Meteo. All free, no API keys. Only the pairs that appear as tiles in your layout are requested.
 - **No flicker.** Tiles update in place; during a refresh the previous values stay until new ones arrive.
@@ -185,7 +185,7 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 - **No prompts are sent to Claude.** The limits come from Claude Code's own `/usage` command and status line, so showing them uses none of your quota.
 - **Only official endpoints and local CLIs** for Codex, Claude and Cursor.
 - **Weather needs a location.** With automatic location on (off by default), your coordinates rounded to 0.1° are sent to Open‑Meteo; with it off, the coordinates of the city in `settings.json` are sent. Remove the weather tiles to send none. Market data requests (Coinbase, open.er-api.com) contain no personal data.
-- **An existing Claude Code status line is left alone.** The installer does not replace it. Claude's limits then update only once a minute.
+- **An existing Claude Code status line is left alone.** The installer does not replace it. Claude's limits then update every 5 minutes.
 - Caches are written with mode `0600` and contain only percentages, reset times and public prices.
 
 ## Caveats
