@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code đang dùng một dòng trạng thái khác. Dòng đó được giữ nguyên.";
 "status_ok" = "Đã kết nối dòng trạng thái của Claude Code";
 "status_fail" = "Không thể kết nối dòng trạng thái của Claude Code. Hãy kiểm tra %s. Mọi thứ khác đã được cài đặt.";
-"done" = "Xong. Chạm vào TBL trên Control Strip. Nếu không thấy, hãy bật hiển thị Control Strip trong Cài đặt hệ thống > Bàn phím > Cài đặt Touch Bar.";
+"done" = "Xong. Chạm vào AI trên Control Strip. Nếu không thấy, hãy bật hiển thị Control Strip trong Cài đặt hệ thống > Bàn phím > Cài đặt Touch Bar.";
 "stopping" = "Đang dừng các tiến trình nền";
 "removing" = "Đang xóa ứng dụng, dòng trạng thái của Claude Code, cài đặt, bộ nhớ đệm và nhật ký";
 "dry_done" = "Chạy thử, không có gì thay đổi";

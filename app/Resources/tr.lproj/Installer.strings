@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code zaten başka bir durum satırı kullanıyor. Değiştirilmedi.";
 "status_ok" = "Claude Code durum satırı bağlandı";
 "status_fail" = "Claude Code durum satırı bağlanamadı. %s dosyasını kontrol edin. Diğer her şey yüklendi.";
-"done" = "Bitti. Control Strip’te TBL’ye dokunun. Görünmüyorsa Sistem Ayarları > Klavye > Touch Bar Ayarları bölümünde Control Strip’i göster seçeneğini açın.";
+"done" = "Bitti. Control Strip’te AI’ye dokunun. Görünmüyorsa Sistem Ayarları > Klavye > Touch Bar Ayarları bölümünde Control Strip’i göster seçeneğini açın.";
 "stopping" = "Arka plan işlemleri durduruluyor";
 "removing" = "Uygulama, Claude Code durum satırı, ayarlar, önbellek ve günlükler kaldırılıyor";
 "dry_done" = "Deneme çalıştırması, hiçbir şey değiştirilmedi";

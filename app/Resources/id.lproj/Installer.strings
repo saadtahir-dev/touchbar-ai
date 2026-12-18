@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code sudah memakai baris status lain. Baris itu tidak diubah.";
 "status_ok" = "Baris status Claude Code terhubung";
 "status_fail" = "Tidak dapat menghubungkan baris status Claude Code. Periksa %s. Selebihnya sudah terinstal.";
-"done" = "Selesai. Ketuk TBL di Control Strip. Jika tidak ada, aktifkan Tampilkan Control Strip di Pengaturan Sistem > Papan Ketik > Pengaturan Touch Bar.";
+"done" = "Selesai. Ketuk AI di Control Strip. Jika tidak ada, aktifkan Tampilkan Control Strip di Pengaturan Sistem > Papan Ketik > Pengaturan Touch Bar.";
 "stopping" = "Menghentikan proses latar belakang";
 "removing" = "Menghapus aplikasi, baris status Claude Code, pengaturan, cache, dan log";
 "dry_done" = "Uji coba, tidak ada yang diubah";

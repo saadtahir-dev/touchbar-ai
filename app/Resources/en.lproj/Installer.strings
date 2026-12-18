@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code already uses another status line. It was left as is.";
 "status_ok" = "Claude Code status line connected";
 "status_fail" = "Could not connect the Claude Code status line. Check %s. Everything else is installed.";
-"done" = "Done. Tap TBL in the Control Strip. If it is missing, turn on Show Control Strip in System Settings > Keyboard > Touch Bar Settings.";
+"done" = "Done. Tap AI in the Control Strip. If it is missing, turn on Show Control Strip in System Settings > Keyboard > Touch Bar Settings.";
 "stopping" = "Stopping background processes";
 "removing" = "Removing the app, the Claude Code status line, settings, cache and logs";
 "dry_done" = "Dry run, nothing was changed";

@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code utilise déjà une autre ligne d’état. Elle n’a pas été modifiée.";
 "status_ok" = "Ligne d’état de Claude Code connectée";
 "status_fail" = "Impossible de connecter la ligne d’état de Claude Code. Vérifiez %s. Tout le reste est installé.";
-"done" = "Terminé. Touchez TBL dans la Control Strip. S’il n’apparaît pas, activez l’affichage de la Control Strip dans Réglages Système > Clavier > Réglages de la Touch Bar.";
+"done" = "Terminé. Touchez AI dans la Control Strip. S’il n’apparaît pas, activez l’affichage de la Control Strip dans Réglages Système > Clavier > Réglages de la Touch Bar.";
 "stopping" = "Arrêt des processus d’arrière-plan";
 "removing" = "Suppression de l’app, de la ligne d’état de Claude Code, des réglages, du cache et des journaux";
 "dry_done" = "Simulation : rien n’a été modifié";

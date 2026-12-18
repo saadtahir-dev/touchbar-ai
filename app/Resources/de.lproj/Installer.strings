@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code verwendet bereits eine andere Statuszeile. Sie wurde nicht geändert.";
 "status_ok" = "Statuszeile von Claude Code verbunden";
 "status_fail" = "Die Statuszeile von Claude Code konnte nicht verbunden werden. Prüfe %s. Alles andere ist installiert.";
-"done" = "Fertig. Tippe im Control Strip auf TBL. Falls es fehlt, aktiviere das Einblenden des Control Strip unter Systemeinstellungen > Tastatur > Touch Bar-Einstellungen.";
+"done" = "Fertig. Tippe im Control Strip auf AI. Falls es fehlt, aktiviere das Einblenden des Control Strip unter Systemeinstellungen > Tastatur > Touch Bar-Einstellungen.";
 "stopping" = "Hintergrundprozesse werden gestoppt";
 "removing" = "App, Statuszeile von Claude Code, Einstellungen, Cache und Protokolle werden entfernt";
 "dry_done" = "Probelauf, es wurde nichts geändert";

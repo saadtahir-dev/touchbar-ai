@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code usa già un’altra riga di stato. Non è stata modificata.";
 "status_ok" = "Riga di stato di Claude Code collegata";
 "status_fail" = "Impossibile collegare la riga di stato di Claude Code. Controlla %s. Tutto il resto è installato.";
-"done" = "Fatto. Tocca TBL nella Control Strip. Se non c’è, attiva Mostra Control Strip in Impostazioni di Sistema > Tastiera > Impostazioni Touch Bar.";
+"done" = "Fatto. Tocca AI nella Control Strip. Se non c’è, attiva Mostra Control Strip in Impostazioni di Sistema > Tastiera > Impostazioni Touch Bar.";
 "stopping" = "Arresto dei processi in background";
 "removing" = "Rimozione dell’app, della riga di stato di Claude Code, delle impostazioni, della cache e dei log";
 "dry_done" = "Simulazione: non è stato modificato nulla";

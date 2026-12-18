@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code używa już innego wiersza stanu. Nie został on zmieniony.";
 "status_ok" = "Połączono wiersz stanu Claude Code";
 "status_fail" = "Nie udało się połączyć wiersza stanu Claude Code. Sprawdź %s. Wszystko inne jest zainstalowane.";
-"done" = "Gotowe. Stuknij TBL na pasku Control Strip. Jeśli go nie ma, włącz pokazywanie Control Strip w Ustawieniach systemowych > Klawiatura > Ustawienia paska Touch Bar.";
+"done" = "Gotowe. Stuknij AI na pasku Control Strip. Jeśli go nie ma, włącz pokazywanie Control Strip w Ustawieniach systemowych > Klawiatura > Ustawienia paska Touch Bar.";
 "stopping" = "Zatrzymywanie procesów w tle";
 "removing" = "Usuwanie aplikacji, wiersza stanu Claude Code, ustawień, pamięci podręcznej i dzienników";
 "dry_done" = "Próbne uruchomienie, nic nie zmieniono";

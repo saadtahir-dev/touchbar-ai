@@ -8,7 +8,7 @@
 "status_busy" = "Claude Codeはすでに別のステータスラインを使用しています。変更していません。";
 "status_ok" = "Claude Codeのステータスラインを接続しました";
 "status_fail" = "Claude Codeのステータスラインを接続できませんでした。%s を確認してください。それ以外はインストール済みです。";
-"done" = "完了しました。Control StripのTBLをタップしてください。表示されない場合は、「システム設定」>「キーボード」>「Touch Bar設定」でControl Stripの表示をオンにしてください。";
+"done" = "完了しました。Control StripのAIをタップしてください。表示されない場合は、「システム設定」>「キーボード」>「Touch Bar設定」でControl Stripの表示をオンにしてください。";
 "stopping" = "バックグラウンドプロセスを停止しています";
 "removing" = "アプリ、Claude Codeのステータスライン、設定、キャッシュ、ログを削除しています";
 "dry_done" = "テスト実行のため、何も変更されていません";

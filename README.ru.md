@@ -4,11 +4,11 @@
 
 > **Расширенная версия [TouchBar Layers](https://github.com/Genesius001/touchbar-layers), автор оригинала [Genesius001](https://github.com/Genesius001).** Эти изменения [предложены и в исходный проект](https://github.com/Genesius001/touchbar-layers/pulls?q=is%3Apr+author%3Asaadtahir-dev). На Маке программа по-прежнему называется TouchBar Layers и заменяет оригинал; чтобы вернуться, установите оригинал командой `./scripts/install.sh --reset-profiles`.
 
-**Лимиты ChatGPT Codex и Claude прямо на Touch Bar вашего MacBook.** Сколько осталось и когда сбросится видно одним взглядом. Штатный Touch Bar остаётся как есть, а кнопка TBL в Control Strip открывает ещё слои: статус и приложения. macOS 15, Apple Silicon или Intel.
+**Лимиты ChatGPT Codex и Claude прямо на Touch Bar вашего MacBook.** Сколько осталось и когда сбросится видно одним взглядом. Штатный Touch Bar остаётся как есть, а кнопка AI (буква A с полоской) в Control Strip открывает ещё слои: статус и приложения. macOS 15, Apple Silicon или Intel.
 
-Нажатие TBL открывает панель, следующие нажатия меняют слои по кругу: AI → Status → Apps → AI. Обычный Touch Bar возвращает только крестик (или пункт «Обычный» в строке меню); слой можно открыть и из строки меню. Язык берётся из системы (25 языков), другой можно выбрать в пункте «Язык» в строке меню. Приложение всегда запускается в обычном режиме.
+Нажатие AI открывает панель, следующие нажатия меняют слои по кругу: AI → Status → Apps → AI. Обычный Touch Bar возвращает только крестик (или пункт «Обычный» в строке меню); слой можно открыть и из строки меню. Язык берётся из системы (25 языков), другой можно выбрать в пункте «Язык» в строке меню. Приложение всегда запускается в обычном режиме.
 
-![Штатный Touch Bar с кнопкой TBL рядом с яркостью и звуком](docs/screens/normal.png)
+![Штатный Touch Bar с кнопкой AI рядом с яркостью и звуком](docs/screens/normal.png)
 
 | Слой | Что на Touch Bar |
 |---|---|
@@ -39,7 +39,7 @@ cd touchbar-ai-limits
 ./scripts/install.sh
 ```
 
-Повторный запуск обновляет программу и не трогает вашу раскладку `profiles.json` и настройки (`--reset-profiles` вернёт стандартную раскладку). Если кнопки TBL нет в Control Strip, проверьте: Системные настройки → Клавиатура → Настройки Touch Bar → Показывать Control Strip.
+Повторный запуск обновляет программу и не трогает вашу раскладку `profiles.json` и настройки (`--reset-profiles` вернёт стандартную раскладку). Если кнопки AI нет в Control Strip, проверьте: Системные настройки → Клавиатура → Настройки Touch Bar → Показывать Control Strip.
 
 Если стояла старая версия (с кнопками Fn), при первой установке настройки Touch Bar один раз возвращаются, а её быстрые действия удаляются (чужие остаются). Чтобы вернувшиеся настройки подействовали, выполните `sudo pkill TouchBarServer` (скрипт сам `sudo` не запускает).
 
@@ -66,7 +66,7 @@ Cursor подключается по желанию: пункт «Подключ
 
 ## Как это устроено
 
-- `TouchBarLayers.app` (Swift) добавляет кнопку TBL в Control Strip и рисует слои через закрытый API Touch Bar. Настройки macOS для Touch Bar и Fn не меняет.
+- `TouchBarLayers.app` (Swift) добавляет кнопку AI в Control Strip и рисует слои через закрытый API Touch Bar. Настройки macOS для Touch Bar и Fn не меняет.
 - `ai-quota.mjs` (Node) раз в 5 минут собирает Codex (через `codex app-server`), курсы и погоду. Пишет кэш в `~/Library/Caches/touchbar-layers`.
 - Claude: раз в 5 минут `claude -p /usage`, а пока открыт Claude Code или приложение Claude, раз в минуту; а пока вы работаете в Claude Code, его строка состояния (`scripts/claude-statusline.mjs`) сохраняет только проценты и время сброса. Связку ключей и токены программа не трогает.
 - Настройки: `~/Library/Application Support/touchbar-layers/` (`profiles.json`, `settings.json`).

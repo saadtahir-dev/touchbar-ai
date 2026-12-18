@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code gebruikt al een andere statusregel. Die is niet gewijzigd.";
 "status_ok" = "Statusregel van Claude Code gekoppeld";
 "status_fail" = "De statusregel van Claude Code kon niet worden gekoppeld. Controleer %s. Al het andere is geïnstalleerd.";
-"done" = "Klaar. Tik op TBL in de Control Strip. Ontbreekt het, zet dan de weergave van de Control Strip aan via Systeeminstellingen > Toetsenbord > Touch Bar-instellingen.";
+"done" = "Klaar. Tik op AI in de Control Strip. Ontbreekt het, zet dan de weergave van de Control Strip aan via Systeeminstellingen > Toetsenbord > Touch Bar-instellingen.";
 "stopping" = "Achtergrondprocessen worden gestopt";
 "removing" = "App, statusregel van Claude Code, instellingen, cache en logbestanden worden verwijderd";
 "dry_done" = "Proefuitvoering, er is niets gewijzigd";

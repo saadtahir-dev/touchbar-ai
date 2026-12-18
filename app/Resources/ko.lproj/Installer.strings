@@ -8,7 +8,7 @@
 "status_busy" = "Claude Code가 이미 다른 상태 표시줄을 사용 중입니다. 변경하지 않았습니다.";
 "status_ok" = "Claude Code 상태 표시줄이 연결됨";
 "status_fail" = "Claude Code 상태 표시줄을 연결할 수 없습니다. %s을(를) 확인하십시오. 나머지는 모두 설치되었습니다.";
-"done" = "완료되었습니다. Control Strip에서 TBL을 탭하십시오. 보이지 않으면 시스템 설정 > 키보드 > Touch Bar 설정에서 Control Strip 보기를 켜십시오.";
+"done" = "완료되었습니다. Control Strip에서 AI을 탭하십시오. 보이지 않으면 시스템 설정 > 키보드 > Touch Bar 설정에서 Control Strip 보기를 켜십시오.";
 "stopping" = "백그라운드 프로세스 중단 중";
 "removing" = "앱, Claude Code 상태 표시줄, 설정, 캐시 및 로그 제거 중";
 "dry_done" = "시험 실행이므로 변경된 사항이 없습니다";

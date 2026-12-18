@@ -8,7 +8,7 @@
 "status_busy" = "O Claude Code já usa outra linha de status. Ela foi mantida.";
 "status_ok" = "Linha de status do Claude Code conectada";
 "status_fail" = "Não foi possível conectar a linha de status do Claude Code. Verifique %s. Todo o resto foi instalado.";
-"done" = "Pronto. Toque em TBL na Control Strip. Se não aparecer, ative Mostrar Control Strip em Ajustes do Sistema > Teclado > Ajustes da Touch Bar.";
+"done" = "Pronto. Toque em AI na Control Strip. Se não aparecer, ative Mostrar Control Strip em Ajustes do Sistema > Teclado > Ajustes da Touch Bar.";
 "stopping" = "Parando os processos em segundo plano";
 "removing" = "Removendo o app, a linha de status do Claude Code, os ajustes, o cache e os registros";
 "dry_done" = "Simulação: nada foi alterado";
