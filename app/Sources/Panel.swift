@@ -16,11 +16,14 @@ final class PanelModel {
     var cursorInstalled = Cursor.installed
     var cursorConnected = Cursor.connected
     var language = Language.picked
+    var refreshing = false
     let touchBar: Bool
 
     @ObservationIgnored var pickLayer: (String?) -> Void = { _ in }
     @ObservationIgnored var pickLanguage: (String?) -> Void = { _ in }
     @ObservationIgnored var connectCursor: () -> Void = {}
+    @ObservationIgnored private var refreshTimeout: Task<Void, Never>?
+    @ObservationIgnored private var refreshStarted = Date.distantFuture
 
     init(touchBar: Bool) { self.touchBar = touchBar }
 
@@ -36,9 +39,21 @@ final class PanelModel {
         }
     }
 
+    // Spins until the cache holds data fetched after the tap: other writes (the status line, Cursor) do not count. Stops after a minute anyway.
     func refresh() {
+        refreshing = true
+        refreshStarted = Date()
+        refreshTimeout?.cancel()
+        refreshTimeout = Task { try? await Task.sleep(for: .seconds(60)); if !Task.isCancelled { refreshing = false } }
         Actions.run(ActionConfig(action: "refreshQuota", app: nil, url: nil, profile: nil))
         reload()
+    }
+
+    func cacheChanged() {
+        let fresh = QuotaLogic.load()?.providers?.values.contains { (QuotaLogic.date($0.fetchedAt) ?? .distantPast) >= refreshStarted } ?? false
+        guard fresh else { return }
+        refreshing = false
+        refreshTimeout?.cancel()
     }
 }
 
@@ -124,12 +139,19 @@ struct LimitsPanel: View {
             RoundButton(symbol: "power", label: tr("Quit")) { NSApp.terminate(nil) }
             settingsMenu
             Spacer()
-            if let updated = lastUpdate {
-                Text(String(format: tr("Updated %@ ago"), Self.age(model.now.timeIntervalSince(updated))))
+            if model.refreshing {
+                Text(tr("Updating…"))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
+            } else if let updated = lastUpdate {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(String(format: tr("Updated %@ ago"), Self.age(context.date.timeIntervalSince(updated))))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
             }
-            RoundButton(symbol: "arrow.clockwise", label: tr("Refresh now")) { model.refresh() }
+            RoundButton(symbol: "arrow.clockwise", label: tr("Refresh now"), spinning: model.refreshing) { model.refresh() }
+                .disabled(model.refreshing)
         }
     }
 
@@ -285,10 +307,13 @@ struct WindowRow: View {
 struct RoundButton: View {
     let symbol: String
     let label: String
+    var spinning = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { Image(systemName: symbol) }
+        Button(action: action) {
+            Image(systemName: symbol).symbolEffect(.rotate, options: .repeat(.continuous).speed(2), isActive: spinning)
+        }
             .buttonStyle(RoundButtonStyle())
             .accessibilityLabel(label)
             .help(label)

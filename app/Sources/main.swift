@@ -266,7 +266,10 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     // MARK: данные лимитов
 
     func refreshQuota() {
-        if popover.isShown { MainActor.assumeIsolated { panel.reload() } }
+        MainActor.assumeIsolated {
+            panel.cacheChanged()
+            if popover.isShown { panel.reload() }
+        }
         guard !quotaViews.isEmpty || !toolsViews.isEmpty else { return }
         let cache = QuotaLogic.load()
         quotaViews.forEach { $0.update(cache) }
