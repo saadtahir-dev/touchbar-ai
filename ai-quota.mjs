@@ -28,6 +28,7 @@ const CLAUDE_STATUSLINE_FILE = path.join(CACHE_DIR, 'claude-statusline.json');
 const CURSOR_CONNECTED = path.join(os.homedir(), 'Library/Application Support/touchbar-layers/cursor-connected');
 const CURSOR_BIN = path.join(os.homedir(), '.local/bin/cursor-agent');
 const CLAUDE_BIN = path.join(os.homedir(), '.local/bin/claude');
+const CLAUDE_OPEN_INTERVAL_MS = 60_000;
 const PROBE_DIR = path.join(os.homedir(), 'Library/Application Support/touchbar-layers/probe');
 const CURSOR_INTERVAL_MS = 20 * 60_000; // each read starts the tool for about 10 s, and the app greys out data after 30 min
 const SETTINGS_FILE = new URL('./config/settings.json', import.meta.url);
@@ -119,6 +120,11 @@ async function fetchClaudeStatusline() {
   const { windows } = normalizeClaude(claudeStatuslineToUsage(d.rate_limits));
   if (!windows.length) return { ok: false, error: 'no_windows', source: 'statusline' };
   return { ok: true, windows, source: 'statusline', fetchedAt: d.capturedAt };
+}
+// Claude Code in Terminal runs as "claude", the Claude Mac app as "Claude" (its helpers have longer names).
+// Checked only between our own checks, so `claude -p /usage` does not count itself.
+async function claudeOpen() {
+  return (await run('/usr/bin/pgrep', ['-x', 'claude|Claude'], { timeout: 5000 })).code === 0;
 }
 async function statuslineMtime() {
   try { return (await fs.stat(CLAUDE_STATUSLINE_FILE)).mtimeMs; } catch { return 0; }
@@ -326,13 +332,17 @@ async function main() {
         try { await collect({ ...args, only: 'cursor' }); } catch (e) { console.error('cursor refresh failed:', e?.message); }
       }
       const until = Date.now() + args.interval * 1000;
+      let claudeAt = Date.now();
       while (Date.now() < until) {
         await new Promise((r) => setTimeout(r, 15_000));
         const m = await statuslineMtime();
-        if (args.claudeSource === 'statusline' && m !== seen) {
+        // `claude -p /usage` starts Claude Code, so it runs once per interval, or every minute while
+        // Claude Code or the Claude app is open (to catch use on claude.ai and other devices sooner).
+        const due = args.claudeSource === 'statusline' && Date.now() - claudeAt >= CLAUDE_OPEN_INTERVAL_MS && await claudeOpen();
+        if (args.claudeSource === 'statusline' && (due || m !== seen)) {
           seen = m;
-          // Only the local status line file here: `claude -p /usage` starts Claude Code, so it runs once per interval.
-          try { await collect({ ...args, only: 'claude', statuslineOnly: true }); } catch (e) { console.error('claude refresh failed:', e?.message); }
+          if (due) claudeAt = Date.now();
+          try { await collect({ ...args, only: 'claude', statuslineOnly: !due }); } catch (e) { console.error('claude refresh failed:', e?.message); }
         }
       }
     }

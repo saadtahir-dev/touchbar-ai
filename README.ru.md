@@ -43,7 +43,7 @@ cd touchbar-ai-limits
 
 Если стояла старая версия (с кнопками Fn), при первой установке настройки Touch Bar один раз возвращаются, а её быстрые действия удаляются (чужие остаются). Чтобы вернувшиеся настройки подействовали, выполните `sudo pkill TouchBarServer` (скрипт сам `sudo` не запускает).
 
-Для лимитов Claude один раз войдите в Claude Code (`~/.local/bin/claude` в Терминале) с подпиской Claude Pro или Max. Раз в 5 минут их сообщает команда `claude -p /usage`: она учитывает и claude.ai, и другие устройства и не расходует лимит.
+Для лимитов Claude один раз войдите в Claude Code (`~/.local/bin/claude` в Терминале) с подпиской Claude Pro или Max. Раз в 5 минут (и раз в минуту, пока открыт Claude Code или приложение Claude) их сообщает команда `claude -p /usage`: она учитывает и claude.ai, и другие устройства и не расходует лимит.
 
 Cursor подключается по желанию: пункт «Подключить Cursor…» в строке меню, затем вход в браузере. Раз в 20 минут программа открывает экран `/usage` в официальной программе Cursor для командной строки; запросы моделям не отправляются, токены не читаются.
 
@@ -68,6 +68,6 @@ Cursor подключается по желанию: пункт «Подключ
 
 - `TouchBarLayers.app` (Swift) добавляет кнопку TBL в Control Strip и рисует слои через закрытый API Touch Bar. Настройки macOS для Touch Bar и Fn не меняет.
 - `ai-quota.mjs` (Node) раз в 5 минут собирает Codex (через `codex app-server`), курсы и погоду. Пишет кэш в `~/Library/Caches/touchbar-layers`.
-- Claude: раз в 5 минут `claude -p /usage`; а пока вы работаете в Claude Code, его строка состояния (`scripts/claude-statusline.mjs`) сохраняет только проценты и время сброса. Связку ключей и токены программа не трогает.
+- Claude: раз в 5 минут `claude -p /usage`, а пока открыт Claude Code или приложение Claude, раз в минуту; а пока вы работаете в Claude Code, его строка состояния (`scripts/claude-statusline.mjs`) сохраняет только проценты и время сброса. Связку ключей и токены программа не трогает.
 - Настройки: `~/Library/Application Support/touchbar-layers/` (`profiles.json`, `settings.json`).
 - Тесты: `~/.local/node/bin/node --test test/*.test.mjs`.
