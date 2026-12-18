@@ -46,7 +46,7 @@ final class TapView: NSView {
     @objc func long(_ g: NSPressGestureRecognizer) { if g.state == .began { onLong?() } }
 }
 
-final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
+final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverDelegate {
     static let trayId = "com.touchbarlayers.tray"
     static let nextId = NSTouchBarItem.Identifier("tbl.next")
     let placement = Int(ProcessInfo.processInfo.environment["TBL_PLACEMENT"] ?? "") ?? 0
@@ -61,6 +61,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     let touchBar = PrivateTB.available && ProcessInfo.processInfo.environment["TBL_NO_TOUCHBAR"] == nil && TouchBarHardware.present
     lazy var panel = MainActor.assumeIsolated { PanelModel(touchBar: touchBar) }
     let popover = NSPopover()
+    var outsideClicks: Any?
     lazy var cursorWizard = MainActor.assumeIsolated { CursorWizard { [weak self] in self?.updatePanel() } }
     var items: [NSTouchBarItem.Identifier: NSTouchBarItem] = [:]
     var quotaViews: [QuotaView] = []
@@ -330,6 +331,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
             panel.pickLanguage = { [weak self] code in self?.pickLanguage(code) }
             panel.connectCursor = { [weak self] in self?.popover.performClose(nil); self?.toggleCursor() }
             popover.behavior = .transient
+            popover.delegate = self
             let host = NSHostingController(rootView: LimitsPanel(model: panel))
             host.sizingOptions = .preferredContentSize
             popover.contentViewController = host
@@ -342,6 +344,14 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
         MainActor.assumeIsolated { panel.reload() }
         popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+        // Clicks in other apps never reach a menu bar app, so .transient alone leaves the panel open.
+        outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
+            self?.popover.performClose(nil)
+        }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        if let m = outsideClicks { NSEvent.removeMonitor(m); outsideClicks = nil }
     }
 
     // The panel's Touch Bar section follows the open layer.
