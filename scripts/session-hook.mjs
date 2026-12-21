@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Hook for Claude Code, Codex, Antigravity and Cursor: node session-hook.mjs <claude|codex|antigravity|cursor>, the event comes as JSON on stdin.
 // Writes one small file per session: tool, folder, state, terminal. No prompts, answers, commands or tokens.
-// It never decides anything for the tool: whatever happens here, the tool goes on as if there were no hook.
+// A permission question of Claude Code or Codex is passed to the app over a local socket, never through a file. Only a tap on
+// the Touch Bar decides something; without one, and whatever fails here, the tool goes on as if there were no hook.
 import { promises as fs } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import net from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { parseEvent, nextSession, locate } from '../lib/sessions-core.mjs';
+import { parseEvent, nextSession, locate, askFor, decisionFor, ASK_SECONDS } from '../lib/sessions-core.mjs';
 
 const DIR = process.env.TBL_SESSIONS_DIR || path.join(os.homedir(), 'Library/Caches/touchbar-layers/sessions');
 
@@ -21,14 +23,21 @@ async function locked(file, work) {
   try { await work(); } finally { await fs.rmdir(lock).catch(() => {}); }
 }
 
-async function main() {
-  if (process.env.TBL_PROBE) return; // our own Cursor usage check, see cursor-usage.py
-  let raw = '';
-  for await (const chunk of process.stdin) raw += chunk;
-  const event = parseEvent(process.argv[2], JSON.parse(raw));
-  if (!event) return;
-  const where = locate(execFileSync('/bin/ps', ['-Ao', 'pid=,ppid=,tty=,comm='], { encoding: 'utf8', maxBuffer: 1 << 24 }), process.ppid, event.tool);
-  if (!where && event.kind !== 'end') return;
+// The app's answer, or null: it is not running, it hung up, or nobody tapped in time.
+function askApp(ask) {
+  return new Promise((resolve) => {
+    let reply = '';
+    const socket = net.connect(path.join(DIR, 'app.sock'));
+    const done = (choice) => { socket.destroy(); resolve(choice); };
+    setTimeout(() => done(null), ASK_SECONDS[ask.tool] * 1000).unref();
+    socket.on('connect', () => socket.write(`${JSON.stringify(ask)}\n`));
+    socket.on('data', (d) => { reply += d; if (reply.includes('\n')) done(reply.trim()); });
+    socket.on('error', () => done(null));
+    socket.on('close', () => done(null));
+  });
+}
+
+async function save(event, where) {
   await fs.mkdir(DIR, { recursive: true, mode: 0o700 });
   const file = path.join(DIR, `${event.tool}-${event.id}.json`);
   await locked(file, async () => {
@@ -39,6 +48,23 @@ async function main() {
     await fs.writeFile(tmp, JSON.stringify(next), { mode: 0o600 });
     await fs.rename(tmp, file);
   });
+}
+
+async function main() {
+  if (process.env.TBL_PROBE) return; // our own Cursor usage check, see cursor-usage.py
+  let raw = '';
+  for await (const chunk of process.stdin) raw += chunk;
+  const input = JSON.parse(raw);
+  const event = parseEvent(process.argv[2], input);
+  if (!event) return;
+  const where = locate(execFileSync('/bin/ps', ['-Ao', 'pid=,ppid=,tty=,comm='], { encoding: 'utf8', maxBuffer: 1 << 24 }), process.ppid, event.tool);
+  if (!where && event.kind !== 'end') return;
+  await save(event, where);
+  const ask = askFor(event, input);
+  const output = ask && decisionFor(await askApp(ask), ask, input);
+  if (!output) return;
+  await save({ ...event, kind: 'answered' }, where).catch(() => {}); // the tool itself reports only when the command has finished
+  process.stdout.write(JSON.stringify(output));
 }
 
 try { await main(); } catch {}

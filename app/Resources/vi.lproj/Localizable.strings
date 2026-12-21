@@ -44,3 +44,9 @@
 "Ready" = "Sẵn sàng";
 "No open sessions" = "Không có phiên nào đang mở";
 "Show state icons" = "Hiện biểu tượng trạng thái";
+"Allow" = "Cho phép";
+"Deny" = "Từ chối";
+"Always…" = "Luôn…";
+"Always allow" = "Luôn cho phép";
+"All file edits in this session" = "Mọi chỉnh sửa tệp trong phiên này";
+"Open Terminal" = "Mở Terminal";

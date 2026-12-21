@@ -44,3 +44,9 @@
 "Ready" = "تیار";
 "No open sessions" = "کوئی کھلا سیشن نہیں";
 "Show state icons" = "حالت کے آئیکن دکھائیں";
+"Allow" = "اجازت دیں";
+"Deny" = "مسترد کریں";
+"Always…" = "ہمیشہ…";
+"Always allow" = "ہمیشہ اجازت دیں";
+"All file edits in this session" = "اس سیشن میں فائلوں کی تمام تبدیلیاں";
+"Open Terminal" = "Terminal کھولیں";

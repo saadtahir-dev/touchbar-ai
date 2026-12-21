@@ -24,7 +24,7 @@ _Pictures show sample data._
 - **Claude**: the 5‑hour and weekly limits of your whole account, including claude.ai and your other devices. Checked every minute while Claude Code or the Claude app is open, every 5 minutes otherwise.
 - **Codex**: the weekly limit, and the 5‑hour one on plans that have it.
 - **Cursor**: your plan's monthly usage, if you connect it.
-- **Open sessions** of Claude Code, Codex, Antigravity and Cursor's command-line tool: which one works, which one waits for you, and one tap to get to it.
+- **Open sessions** of Claude Code, Codex, Antigravity and Cursor's command-line tool: which one works, which one waits for you, and one tap to get to it. Allow or deny what Claude Code and Codex ask for, right on the Touch Bar.
 - **A menu bar panel** with every limit, its reset time and a refresh button.
 - **Four Touch Bar layers**: AI limits, open sessions, a status strip and an app dock. The stock Touch Bar stays as it is, and no macOS Touch Bar or Fn setting is changed.
 - **25 languages**, following your system.
@@ -75,11 +75,33 @@ The menu bar panel shows the state in words. If the colors are hard to tell apar
 
 Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macOS asks once whether TouchBar Layers may control Terminal. Other terminal apps only come to the front.
 
-Three things to know:
+#### Answer without leaving your work
 
-- **Codex** runs new hooks only after you trust them: type `/hooks` in Codex once.
-- **Antigravity and Cursor** do not report that they wait for a permission, so their sessions show only Working or Ready. After you cancel one of their permission prompts, a session can stay on Working until your next message.
-- Sessions that were open before the installation appear with their next message. The other tools may need a restart first. Sessions in desktop apps are not shown.
+When Claude Code or Codex asks for a permission, its pill turns red. Tap it to see the command and answer on the Touch Bar:
+
+- **Deny** refuses it. Claude Code then stops and waits for you, as with No in the terminal.
+- **Allow** allows it once.
+- **Always…** (Claude Code) first shows what would be allowed from now on, such as `npm view *`, then **Always allow** confirms it. It is the same choice Claude Code offers in the terminal, and it is saved in the same place.
+- **Open Terminal** leaves the question to the terminal.
+
+Swipe the command to read all of it. When it is very long, has several lines or contains invisible characters, there is no Allow: check it in the terminal. For file edits you see the file name, not the change. Hold a red pill to go straight to its terminal. You can always answer in the terminal instead.
+
+#### What works with which tool
+
+| | Claude Code | Codex | Antigravity | Cursor |
+|---|---|---|---|---|
+| Working and Ready | yes | yes | yes | yes |
+| Waiting (red) | yes | yes | **no** | **no** |
+| Allow and Deny on the Touch Bar | yes | yes | **no** | **no** |
+| Always allow on the Touch Bar | yes | **no** | **no** | **no** |
+| Go to its Terminal tab | yes | yes | yes | yes |
+
+The gaps come from what each tool tells other apps:
+
+- **Antigravity and Cursor** do not report that they wait for a permission. A session that waits for you looks the same as one that works: orange. Tap it to check. After you cancel one of their permission prompts, it can stay orange until your next message.
+- **Codex** does not accept "always" from other apps, so choose that in the terminal. It also shows no question of its own while the Touch Bar has it: after 10 seconds without a tap, or at once when the Sessions layer is not open, the question appears in the terminal as usual. And it runs new hooks only after you trust them: type `/hooks` in Codex once, and again after an update that changes them.
+- **Claude Code** asks in the terminal and on the Touch Bar at the same time. If you allow a command in the terminal, the pill stays red until that command has finished. Its multiple-choice questions and plans are answered in the terminal.
+- **Only sessions in a terminal** are shown, not those in desktop apps, Cursor's app included. Sessions that were open before the installation appear with their next message; some tools need a restart first.
 
 ### Status
 
@@ -183,7 +205,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
 - **Codex.** `ai-quota.mjs` talks to the local `codex app-server` over JSON‑RPC (`account/rateLimits/read`). The account id in the response is discarded.
 - **Claude.** Every 5 minutes, or every minute while Claude Code or the Claude app is open, `ai-quota.mjs` runs `claude -p /usage`, which reports the whole account, including claude.ai and your other devices, and uses no tokens. It starts Claude Code without a window and exits; if its text cannot be read, the last known numbers stay. Between these checks, Claude Code passes `rate_limits` (5‑hour and 7‑day, percent used and reset time) to its status line command. The status line script saves **only** those numbers, so they update at once while you use Claude Code. TouchBar Layers reads and stores no sign-in tokens.
 - **Cursor.** Only after **Connect Cursor…**: every 20 minutes `cursor-usage.py` starts Cursor's own command-line tool in an empty folder, opens its `/usage` screen and reads the percentage and the reset date. It sends no prompt and reads no token, and the tool is blocked from Documents, Desktop, Downloads, iCloud Drive and your AI skills meanwhile; the tool keeps its own sign‑in. **Disconnect Cursor** stops it. If a new version of the tool changes that screen, the limits turn grey instead of showing wrong numbers.
-- **Sessions.** The installer adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/config/hooks.json` and `~/.cursor/hooks.json`, for the tools you use, next to any hooks you already have. When a session starts, gets a message, asks for a permission, finishes a tool or ends, the tool runs `session-hook.mjs`, which writes the session's folder, state and terminal to `~/Library/Caches/touchbar-layers/sessions`. The hooks only watch: they never allow, block or change anything.
+- **Sessions.** The installer adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/config/hooks.json` and `~/.cursor/hooks.json`, for the tools you use, next to any hooks you already have. When a session starts, gets a message, asks for a permission, finishes a tool or ends, the tool runs `session-hook.mjs`, which writes the session's folder, state and terminal to `~/Library/Caches/touchbar-layers/sessions`. When Claude Code or Codex asks for a permission, the hook also passes the question to the app over a local socket that only your user can open, and returns your tap. Without a tap it decides nothing, and the tool asks in the terminal as usual.
 - **Status data.** Crypto prices from Coinbase, exchange rates from open.er-api.com, weather from Open‑Meteo. All free, no API keys. Only the pairs that appear as tiles in your layout are requested.
 - **No flicker.** Tiles update in place; during a refresh the previous values stay until new ones arrive.
 
@@ -217,7 +239,7 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 - **Only official endpoints and local CLIs** for Codex, Claude and Cursor.
 - **Weather needs a location.** With automatic location on (off by default), your coordinates rounded to 0.1° are sent to Open‑Meteo; with it off, the coordinates of the city in `settings.json` are sent. Remove the weather tiles to send none. Market data requests (Coinbase, open.er-api.com) contain no personal data.
 - **An existing Claude Code status line is left alone.** The installer does not replace it. Claude's limits then come only from `/usage`.
-- Caches are written with mode `0600` and contain only percentages, reset times, public prices and, for open sessions, the project folder, state and terminal. Your prompts, commands and the answers are never saved.
+- Caches are written with mode `0600` and contain only percentages, reset times, public prices and, for open sessions, the project folder, state and terminal. Your prompts, commands and the answers are never saved: a command shown on the Touch Bar stays in memory until it is answered.
 
 ## Caveats
 

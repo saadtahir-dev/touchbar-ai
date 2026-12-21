@@ -44,3 +44,9 @@
 "Ready" = "Hazır";
 "No open sessions" = "Açık oturum yok";
 "Show state icons" = "Durum simgelerini göster";
+"Allow" = "İzin ver";
+"Deny" = "Reddet";
+"Always…" = "Her zaman…";
+"Always allow" = "Her zaman izin ver";
+"All file edits in this session" = "Bu oturumdaki tüm dosya düzenlemeleri";
+"Open Terminal" = "Terminal’i aç";

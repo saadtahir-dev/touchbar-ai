@@ -44,3 +44,9 @@
 "Ready" = "آماده";
 "No open sessions" = "هیچ نشست بازی نیست";
 "Show state icons" = "نمایش نمادهای وضعیت";
+"Allow" = "اجازه";
+"Deny" = "رد";
+"Always…" = "همیشه…";
+"Always allow" = "همیشه اجازه بده";
+"All file edits in this session" = "همهٔ ویرایش‌های فایل در این نشست";
+"Open Terminal" = "باز کردن Terminal";

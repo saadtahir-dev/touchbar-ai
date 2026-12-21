@@ -44,3 +44,9 @@
 "Ready" = "พร้อม";
 "No open sessions" = "ไม่มีเซสชันที่เปิดอยู่";
 "Show state icons" = "แสดงไอคอนสถานะ";
+"Allow" = "อนุญาต";
+"Deny" = "ปฏิเสธ";
+"Always…" = "เสมอ…";
+"Always allow" = "อนุญาตเสมอ";
+"All file edits in this session" = "การแก้ไขไฟล์ทั้งหมดในเซสชันนี้";
+"Open Terminal" = "เปิด Terminal";

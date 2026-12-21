@@ -44,3 +44,9 @@
 "Ready" = "Klaar";
 "No open sessions" = "Geen open sessies";
 "Show state icons" = "Statussymbolen tonen";
+"Allow" = "Sta toe";
+"Deny" = "Weiger";
+"Always…" = "Altijd…";
+"Always allow" = "Altijd toestaan";
+"All file edits in this session" = "Alle bestandswijzigingen in deze sessie";
+"Open Terminal" = "Open Terminal";

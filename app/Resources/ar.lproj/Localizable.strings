@@ -44,3 +44,9 @@
 "Ready" = "جاهز";
 "No open sessions" = "لا توجد جلسات مفتوحة";
 "Show state icons" = "إظهار أيقونات الحالة";
+"Allow" = "سماح";
+"Deny" = "رفض";
+"Always…" = "دائمًا…";
+"Always allow" = "السماح دائمًا";
+"All file edits in this session" = "كل تعديلات الملفات في هذه الجلسة";
+"Open Terminal" = "فتح Terminal";

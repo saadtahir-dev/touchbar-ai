@@ -46,9 +46,10 @@ struct Session: Decodable, Identifiable, Equatable {
     let tty: String
     let app: String?
     let at: String
+    let waiting: [String]? // the calls that wait for a permission, see callKey in sessions-core.mjs
 
     // The time of the last event is not part of what is shown.
-    static func == (a: Session, b: Session) -> Bool { a.id == b.id && a.state == b.state && a.cwd == b.cwd && a.tty == b.tty }
+    static func == (a: Session, b: Session) -> Bool { a.id == b.id && a.state == b.state && a.cwd == b.cwd && a.tty == b.tty && a.waiting == b.waiting }
 
     var title: String { URL(fileURLWithPath: cwd) == Paths.home.standardizedFileURL ? "~" : URL(fileURLWithPath: cwd).lastPathComponent }
     var spoken: String { "\(tool.capitalized), \(title), \(state.label)" }
@@ -128,36 +129,64 @@ enum StateIcons {
     }
 }
 
-// The Sessions layer: one pill per session, waiting ones first. Scrolls sideways when they do not fit.
-final class SessionsView: NSScrollView {
-    static let maxWidth: CGFloat = 560
+// The Sessions layer: one pill per session, waiting ones first. A tap on a session that asks for a permission opens the question.
+final class SessionsView: NSStackView {
+    static let maxWidth: CGFloat = 530 // between the close box and the AI button; macOS drops a wider item completely
+    private let asks: AskServer
     private let pills = NSStackView()
-    private var shown: [Session]?
-    private var icons = false
+    private let scroll: NSScrollView
+    private var sessions: [Session] = []
+    private var shown: (sessions: [Session], asks: [Ask], open: Ask?, confirming: Bool, icons: Bool)?
+    private(set) var open: Ask?
+    private var confirming = false // the second step of Always…
+    private var question: NSView?
 
-    init() {
+    init(asks: AskServer) {
+        self.asks = asks
+        scroll = Self.scroller(pills)
         super.init(frame: .zero)
-        drawsBackground = false
-        hasHorizontalScroller = false
         pills.orientation = .horizontal
         pills.spacing = 6
-        pills.translatesAutoresizingMaskIntoConstraints = false
-        documentView = pills
-        let fit = widthAnchor.constraint(equalTo: pills.widthAnchor)
-        fit.priority = .defaultLow // below the pills' own size: a full row scrolls, it does not squeeze the names away
-        NSLayoutConstraint.activate([
-            fit,
-            widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxWidth),
-            heightAnchor.constraint(equalToConstant: 30),
-            pills.heightAnchor.constraint(equalToConstant: 30),
-        ])
+        orientation = .horizontal
+        addArrangedSubview(scroll)
+        widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxWidth).isActive = true
     }
     required init?(coder: NSCoder) { fatalError() }
 
+    // As wide as its content when there is room, scrolls sideways when there is not.
+    private static func scroller(_ content: NSView) -> NSScrollView {
+        let s = NSScrollView()
+        s.drawsBackground = false
+        s.hasHorizontalScroller = false
+        content.translatesAutoresizingMaskIntoConstraints = false
+        s.documentView = content
+        let fit = s.widthAnchor.constraint(equalTo: content.widthAnchor)
+        fit.priority = .defaultLow // below the content's own size: a full row scrolls, it does not squeeze the names away
+        NSLayoutConstraint.activate([
+            fit,
+            s.widthAnchor.constraint(lessThanOrEqualToConstant: maxWidth),
+            s.heightAnchor.constraint(equalToConstant: 30),
+            content.heightAnchor.constraint(equalToConstant: 30),
+        ])
+        return s
+    }
+
     func update(_ sessions: [Session]) {
-        guard sessions != shown || icons != StateIcons.on else { return }
-        shown = sessions
-        icons = StateIcons.on
+        self.sessions = sessions
+        let pending = asks.asks
+        if let o = open, !pending.contains(o) { open = nil; confirming = false; asks.show(nil) }
+        let icons = StateIcons.on
+        if let s = shown, s.sessions == sessions, s.asks == pending, s.open == open, s.confirming == confirming, s.icons == icons { return }
+        shown = (sessions, pending, open, confirming, icons)
+        question?.removeFromSuperview()
+        question = nil
+        scroll.isHidden = open != nil
+        if let open {
+            let row = questionRow(open)
+            question = row
+            addArrangedSubview(row)
+            return
+        }
         pills.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if sessions.isEmpty {
             let none = NSTextField(labelWithString: tr("No open sessions"))
@@ -165,16 +194,23 @@ final class SessionsView: NSScrollView {
             none.textColor = .systemGray
             pills.addArrangedSubview(none)
         }
-        for s in sessions { pills.addArrangedSubview(Self.pill(s, stateIcon: icons)) }
+        for s in sessions {
+            let ask = pending.first { $0.session == s.id }
+            pills.addArrangedSubview(pill(s, stateIcon: icons, run: { [weak self] in
+                if let ask { self?.show(ask) } else { s.open() }
+            }, runLong: ask == nil ? nil : s.open))
+        }
     }
 
-    private static func pill(_ s: Session, stateIcon: Bool) -> NSView {
-        let icon = NSImageView()
-        icon.image = s.icon
-        icon.contentTintColor = .white
-        icon.imageScaling = .scaleProportionallyUpOrDown
-        icon.widthAnchor.constraint(equalToConstant: 20).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 20).isActive = true
+    func show(_ ask: Ask?) {
+        open = ask
+        confirming = false
+        asks.show(ask)
+        update(sessions)
+    }
+
+    private func pill(_ s: Session, stateIcon: Bool, run: @escaping () -> Void, runLong: (() -> Void)?) -> NSView {
+        let icon = Self.logo(s)
         let title = NSTextField(labelWithString: s.title)
         title.font = .systemFont(ofSize: 14, weight: .medium)
         title.textColor = .white
@@ -189,7 +225,7 @@ final class SessionsView: NSScrollView {
             state.contentTintColor = .white
             row.addArrangedSubview(state)
         }
-        let pill = TapView(content: row, run: s.open, runLong: nil)
+        let pill = TapView(content: row, run: run, runLong: runLong)
         pill.wantsLayer = true
         pill.layer?.cornerRadius = 6
         pill.layer?.backgroundColor = s.state.fill.cgColor
@@ -198,4 +234,77 @@ final class SessionsView: NSScrollView {
         pill.setAccessibilityLabel(s.spoken)
         return pill
     }
+
+    private static func logo(_ s: Session) -> NSImageView {
+        let icon = NSImageView()
+        icon.image = s.icon
+        icon.contentTintColor = .white
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.widthAnchor.constraint(equalToConstant: 20).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 20).isActive = true
+        return icon
+    }
+
+    // ‹  logo  command                Deny  Allow  Always…
+    // ‹  logo  what it would allow             Always allow
+    private func questionRow(_ ask: Ask) -> NSView {
+        let always = ask.safe ? ask.always?.label : nil
+        let words = confirming ? always ?? "" : ask.text
+        let label = NSTextField(labelWithString: words)
+        label.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
+        label.textColor = .white
+        let text = Self.scroller(NSStackView(views: [label]))
+        text.setAccessibilityLabel(words)
+        let session = sessions.first { $0.id == ask.session }
+        let back = BarButton("", nil) { [weak self] in
+            guard let self else { return }
+            if self.confirming { self.confirm(false) } else { self.show(nil) }
+        }
+        back.image = NSImage(systemSymbolName: "chevron.left", accessibilityDescription: nil)
+        back.setAccessibilityLabel(tr("Sessions"))
+        back.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        var views: [NSView] = [back]
+        if let session { views.append(Self.logo(session)) }
+        views.append(text)
+        if confirming {
+            views.append(BarButton(tr("Always allow"), .systemIndigo) { [asks] in asks.answer(ask, .always) })
+        } else {
+            views.append(BarButton(tr("Deny"), Session.State.waiting.fill) { [asks] in asks.answer(ask, .deny) })
+            if ask.safe { views.append(BarButton(tr("Allow"), Session.State.ready.fill) { [asks] in asks.answer(ask, .allow) }) }
+            if always != nil {
+                views.append(BarButton(tr("Always…"), .systemIndigo) { [weak self] in self?.confirm(true) })
+            } else {
+                views.append(BarButton(tr("Open Terminal"), nil) { [weak self, asks] in asks.handBack(ask); self?.show(nil); session?.open() })
+            }
+        }
+        let row = NSStackView(views: views)
+        row.orientation = .horizontal
+        row.spacing = 6
+        row.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxWidth).isActive = true
+        return row
+    }
+
+    private func confirm(_ on: Bool) {
+        confirming = on
+        update(sessions)
+    }
+}
+
+final class BarButton: NSButton {
+    private let run: () -> Void
+
+    init(_ title: String, _ fill: NSColor?, run: @escaping () -> Void) {
+        self.run = run
+        super.init(frame: .zero)
+        self.title = title
+        bezelStyle = .rounded
+        bezelColor = fill
+        target = self
+        action = #selector(tapped)
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    @objc private func tapped() { run() }
 }

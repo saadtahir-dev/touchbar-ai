@@ -44,3 +44,9 @@
 "Ready" = "तैयार";
 "No open sessions" = "कोई खुला सेशन नहीं";
 "Show state icons" = "स्थिति के आइकन दिखाएँ";
+"Allow" = "अनुमति दें";
+"Deny" = "मना करें";
+"Always…" = "हमेशा…";
+"Always allow" = "हमेशा अनुमति दें";
+"All file edits in this session" = "इस सेशन में फ़ाइलों के सभी बदलाव";
+"Open Terminal" = "Terminal खोलें";

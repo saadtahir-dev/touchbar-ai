@@ -44,3 +44,9 @@
 "Ready" = "Siap";
 "No open sessions" = "Tidak ada sesi terbuka";
 "Show state icons" = "Tampilkan ikon status";
+"Allow" = "Izinkan";
+"Deny" = "Tolak";
+"Always…" = "Selalu…";
+"Always allow" = "Selalu izinkan";
+"All file edits in this session" = "Semua perubahan file di sesi ini";
+"Open Terminal" = "Buka Terminal";

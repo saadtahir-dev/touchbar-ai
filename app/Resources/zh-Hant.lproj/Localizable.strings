@@ -44,3 +44,9 @@
 "Ready" = "就緒";
 "No open sessions" = "沒有開啟的工作階段";
 "Show state icons" = "顯示狀態圖示";
+"Allow" = "允許";
+"Deny" = "拒絕";
+"Always…" = "永遠…";
+"Always allow" = "永遠允許";
+"All file edits in this session" = "此工作階段中的所有檔案編輯";
+"Open Terminal" = "打開終端機";

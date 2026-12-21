@@ -68,6 +68,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     var quotaViews: [QuotaView] = []
     var toolsViews: [ToolsView] = []
     var sessionsViews: [SessionsView] = []
+    let asks = AskServer()
     var valueViews: [ValueView] = []
     var clockViews: [ClockView] = []
     var vpnViews: [VPNView] = []
@@ -87,6 +88,9 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         tick = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.refreshQuota(); self?.refreshMonitorData() }
         guard touchBar else { log("started without a Touch Bar: menu bar panel only"); return }
         setupTray()
+        asks.changed = { [weak self] in self?.refreshSessions() }
+        asks.layerIsOpen = { [weak self] in self?.sessionsLayerIsOpen == true }
+        asks.start()
 
         NotificationCenter.default.addObserver(forName: .tblSwitchProfile, object: nil, queue: .main) { [weak self] n in
             guard let self, let id = n.object as? String else { return }
@@ -157,8 +161,11 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         quotaViews = []; toolsViews = []; sessionsViews = []; valueViews = []; clockViews = []; vpnViews = []; batteryViews = []; diskViews = []; weatherIcons = []
     }
 
+    var sessionsLayerIsOpen: Bool { profile(active)?.items?.contains { $0.type == "sessions" } == true }
+
     func apply() {
         updatePanel()
+        if !sessionsLayerIsOpen { asks.layerClosed() }
         guard let p = profile(active) else {
             closePanel()
             // Our own dismiss leaves the TBL button hidden; the close box brings it back by itself.
@@ -243,7 +250,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
             toolsViews.append(tv)
             content = tv
         case "sessions":
-            let sv = SessionsView()
+            let sv = SessionsView(asks: asks)
             sv.update(Session.load())
             sessionsViews.append(sv)
             content = sv
@@ -297,6 +304,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     func refreshSessions() {
         let sessions = Session.load()
         MainActor.assumeIsolated { panel.sessions = sessions; panel.stateIcons = StateIcons.on }
+        asks.keep(sessions)
         sessionsViews.forEach { $0.update(sessions) }
     }
 

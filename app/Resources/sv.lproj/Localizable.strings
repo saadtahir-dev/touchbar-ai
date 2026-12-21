@@ -44,3 +44,9 @@
 "Ready" = "Klar";
 "No open sessions" = "Inga öppna sessioner";
 "Show state icons" = "Visa statussymboler";
+"Allow" = "Tillåt";
+"Deny" = "Neka";
+"Always…" = "Alltid…";
+"Always allow" = "Tillåt alltid";
+"All file edits in this session" = "Alla filändringar i den här sessionen";
+"Open Terminal" = "Öppna Terminal";

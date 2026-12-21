@@ -4,7 +4,7 @@ import { promises as fs } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import { parseEvent, nextSession, locate, addHooks, removeHooks, EVENTS } from '../lib/sessions-core.mjs';
+import { parseEvent, nextSession, locate, addHooks, removeHooks, askFor, decisionFor, EVENTS } from '../lib/sessions-core.mjs';
 
 const where = { pid: 10, tty: 'ttys001', app: '/T.app' };
 const claude = (hook_event_name, more = {}) => ({ session_id: 's1', cwd: '/p/app', hook_event_name, ...more });
@@ -87,6 +87,43 @@ test('locate finds the terminal and the app, and skips runs without a terminal',
   assert.equal(locate(ps, 951, 'claude'), null);
   assert.equal(locate(ps, 801, 'claude'), null);
   assert.equal(locate(ps, 970, 'antigravity').tty, 'ttys004');
+});
+
+const ask = (tool, more) => { const e = claude('PermissionRequest', more); return [askFor(parseEvent(tool, e), e), e]; };
+const rule = (ruleContent) => ({ permission_suggestions: [{ type: 'addRules', behavior: 'allow', destination: 'localSettings', rules: [{ toolName: 'Bash', ruleContent }] }] });
+
+test('a question shows the command and what "always" would allow', () => {
+  const [a, e] = ask('claude', { ...bash('npm view x'), ...rule('npm view *') });
+  assert.deepEqual([a.text, a.safe, a.always], ['npm view x', true, { kind: 'rule', text: 'npm view *' }]);
+  assert.deepEqual(decisionFor('always', a, e).hookSpecificOutput.decision, { behavior: 'allow', updatedPermissions: e.permission_suggestions });
+  assert.deepEqual(decisionFor('allow', a, e).hookSpecificOutput.decision, { behavior: 'allow' });
+  assert.equal(decisionFor('deny', a, e).hookSpecificOutput.decision.interrupt, true);
+  assert.equal(ask('claude', { ...bash('ls'), ...rule('x'.repeat(201)) })[0].always, null);
+  assert.equal(ask('claude', { ...bash('ls'), permission_suggestions: [{ type: 'setMode', mode: 'bypassPermissions' }] })[0].always, null);
+});
+
+test('no Allow for a command that is not shown in full', () => {
+  for (const command of [`echo ${'x'.repeat(200)}`, 'ls\nrm -rf ~', 'ls \u202e rm', 'ls\u200b']) {
+    const [a, e] = ask('claude', { ...bash(command), ...rule('ls *') });
+    assert.equal(a.safe, false);
+    assert.equal(decisionFor('allow', a, e), null);
+    assert.equal(decisionFor('always', a, e), null);
+    assert.equal(decisionFor('deny', a, e).hookSpecificOutput.decision.behavior, 'deny');
+  }
+});
+
+test('Codex: no "always" and only the fields it accepts', () => {
+  const [a, e] = ask('codex', { ...bash('touch x'), ...rule('touch *') });
+  assert.equal(a.always, null);
+  assert.deepEqual(Object.keys(decisionFor('deny', a, e).hookSpecificOutput.decision), ['behavior', 'message']);
+  assert.equal(ask('codex', { tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: /p/app/a.js\n+x\n*** End Patch' } })[0].text, 'Edit a.js');
+});
+
+test('no answer, an unknown one, a plan and other events leave it to the terminal', () => {
+  const [a, e] = ask('claude', bash('ls'));
+  for (const c of [null, '', 'yes']) assert.equal(decisionFor(c, a, e), null);
+  assert.equal(ask('claude', { tool_name: 'ExitPlanMode', tool_input: {} })[0], null);
+  assert.equal(askFor(parseEvent('claude', claude('Stop')), claude('Stop')), null);
 });
 
 test('hooks go in next to existing ones and come out without a trace', () => {
