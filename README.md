@@ -2,65 +2,75 @@
 
 English · [Русский](README.ru.md)
 
-> **An extended edition of [TouchBar Layers](https://github.com/Genesius001/touchbar-layers) by [Genesius001](https://github.com/Genesius001)**, who created the app, its layers and the limits display. This fork adds the changes below while they are [offered to the original project](https://github.com/Genesius001/touchbar-layers/pulls?q=is%3Apr+author%3Asaadtahir-dev). If you like it, please star the original too.
+### Your Claude, Codex and Cursor limits, in the Mac menu bar and on the Touch Bar.
 
-### Your ChatGPT Codex and Claude limits, live on your MacBook's Touch Bar.
+See how much of each subscription is left and when it resets, without opening a settings page. Click the AI icon in the menu bar for all of it at once, or keep it on the Touch Bar while you work. No Touch Bar? The menu bar panel works on its own.
 
-Finally a good use for the Touch Bar: see how much of your Codex and Claude subscription is left and when it resets, at a glance, without opening a single settings page.
-The stock Touch Bar stays as it is; a small **AI** button (an A with a bar) in the Control Strip opens more layers: a status strip and an app dock.
+Free and open source. No API keys, no Keychain access, no sign-in tokens read, and checking your limits uses none of them.
 
-Free and open source. No paid tools, no Keychain access, no tokens touched.
+<p>
+  <img src="docs/screens/panel-dark.png" width="360" alt="The menu bar panel: Claude, Codex and Cursor limits with reset times, and the Touch Bar layer switch">
+  <img src="docs/screens/panel-light.png" width="360" alt="The same panel in light mode on a Mac without a Touch Bar">
+</p>
 
-![TouchBar Layers on a MacBook Pro: Codex and Claude limits on the Touch Bar](docs/screens/touchbar-photo-wide.jpg)
+![The AI layer on the Touch Bar with Claude's limits open](docs/screens/ai-tools-open.png)
+
+_Pictures show sample data._
 
 ---
 
-## What this edition adds
+## What you get
 
-- **The stock Touch Bar stays.** An AI button next to brightness and volume opens the layers, and no macOS Touch Bar or Fn setting is changed.
-- **Claude's limits for the whole account**, including claude.ai and your other devices, checked every minute while Claude Code or the Claude app is open (every 5 minutes otherwise) without using any quota.
-- **Cursor** plan usage (opt-in).
-- **A limits panel in the menu bar.** Click the AI icon to see every limit with its reset time, refresh, switch the Touch Bar layer, or open settings. On a Mac without a Touch Bar the panel is the whole app.
-- **An AI layer that adapts** to the tools you have: one with its limits, or several as logos that open on tap.
+- **Claude**: the 5‑hour and weekly limits of your whole account, including claude.ai and your other devices. Checked every minute while Claude Code or the Claude app is open, every 5 minutes otherwise.
+- **Codex**: the weekly limit, and the 5‑hour one on plans that have it.
+- **Cursor**: your plan's monthly usage, if you connect it.
+- **A menu bar panel** with every limit, its reset time and a refresh button.
+- **Three Touch Bar layers**: AI limits, a status strip and an app dock. The stock Touch Bar stays as it is, and no macOS Touch Bar or Fn setting is changed.
 - **25 languages**, following your system.
-- **Automatic location is off by default.**
 
-On your Mac the app is still called **TouchBar Layers** and uses the same files as the original, so installing one replaces the other. To switch back, install the original with `./scripts/install.sh --reset-profiles`, because it does not know this edition's AI layer.
+## The menu bar panel
 
-## Why
+Click the AI icon in the menu bar. Click anywhere else to close it.
 
-If you live in Codex and Claude Code, the question you ask most often is *"how much do I have left, and when does it reset?"* The answer is buried in settings pages. TouchBar Layers puts it on the one screen that is always visible and otherwise mostly idle.
+- **One card per tool**, with percent **left**, a bar and the time each window resets. Tools you don't have are not shown.
+- **Refresh** at the top right. It spins and says "Updating…" until new numbers arrive.
+- **Settings** (gear): language, and connecting or disconnecting Cursor. The power button quits the app.
+- **Touch Bar layer**: open a layer, or turn it off. Only on Macs with a Touch Bar. An open layer hides while the panel is open and comes back when you close it.
 
-## The main layer: AI limits
+## The Touch Bar layers
 
-![Close-up of the AI layer on the Touch Bar](docs/screens/touchbar-photo-close.jpg)
+A small **AI** button (an A with a bar) sits in the Control Strip next to brightness and volume:
 
-![AI layer screenshot](docs/screens/ai.png)
+![The stock Touch Bar with the AI button in the Control Strip](docs/screens/normal.png)
 
-- **Every window** each provider reports: Claude 5‑hour and weekly, Codex weekly (and 5‑hour on plans that have it), Cursor's monthly plan usage.
-- **Percent left**, never "used", with a bar and the time until the window resets.
-- **Colour by state** and a **stale marker** when data is old, so the numbers never lie.
-- The layer shows the tools that are available (data present, and not uninstalled). With one, its logo and limits are shown straight away. With two or more, only the logos show: tap a logo to open its limits next to it, tap it again to close them, tap another logo to switch. Tap the limits to open the app; long‑press them to refresh now.
+Tap it to open the AI layer, and again to go round AI → Status → Apps → AI. The **x** returns to the stock Touch Bar. The app always starts with the stock Touch Bar.
 
-![Two tools: only their logos](docs/screens/ai-tools.png)
+### AI
 
-![Claude tapped: its limits open next to the logo](docs/screens/ai-tools-open.png)
+With one tool, its limits show straight away:
 
-_Photos: the original edition, by Genesius001. Screenshots show sample data._
+![AI layer with one tool](docs/screens/ai.png)
 
-## More layers
+With two or more, you see their logos. Tap a logo to open its limits, tap it again to close them:
 
-Tap the **AI** button in the Control Strip to open the panel, and again to go round AI → Status → Apps → AI. The panel stays in place while its contents change. Only the **x** (or Off under Touch Bar layer in the menu bar panel) returns to normal; the panel can open a layer too. The app always starts in normal.
+![AI layer with three tools: only the logos](docs/screens/ai-tools.png)
 
-![The stock Touch Bar with the AI button next to brightness and volume](docs/screens/normal.png)
+![Cursor tapped: its monthly usage opens next to the logo](docs/screens/ai-cursor.png)
 
-| Layer | What the Touch Bar shows |
-|---|---|
-| 🤖 **AI** | Remaining Codex and Claude limits per window: percent **left**, a bar, time until reset, colour by state |
-| 📊 **Status** | Crypto and currency rates of your choice (BTC and EUR/USD by default) · VPN state, free disk space, battery (only when unplugged) · outside temperature, weather icon, clock |
-| 📅 **Apps** | Large app icons, tap to launch |
+Tap the limits to open the app, or long‑press them to refresh.
+
+### Status
+
+Crypto and currency rates of your choice (BTC and EUR/USD by default), VPN state, free disk space, temperature and weather. The battery appears when you unplug:
 
 ![Status layer](docs/screens/status.png)
+
+![Status layer on battery](docs/screens/status-battery.png)
+
+### Apps
+
+Large app icons, tap to launch:
+
 ![Apps layer](docs/screens/apps.png)
 
 ### The AI tile, decoded
@@ -85,13 +95,21 @@ If there has never been any data the tile says `N/A`. It never pretends you have
 
 ## Requirements
 
-- MacBook Pro with a Touch Bar, Apple Silicon or Intel, macOS 15 (developed on 15.8 / M1, also tested on an Intel MacBook Pro 2018). The installer detects the chip and builds for it (`TBL_ARCH=arm64|x86_64|universal` overrides); release downloads are universal.
+- A Mac with macOS 15 or later, Apple Silicon or Intel. The layers need a MacBook Pro with a Touch Bar; without one you get the menu bar panel. The panel-only mode has been tested by switching the Touch Bar off in the app, not yet on a Mac that has none. The installer detects the chip and builds for it (`TBL_ARCH=arm64|x86_64|universal` overrides); release downloads are universal.
 - Command Line Tools for Xcode (`xcode-select --install`): they provide `/usr/bin/python3`, and `swiftc` when you build from source.
 - Node.js 18+ (from nodejs.org, Homebrew, or anywhere on your `PATH`; or set `TBL_NODE=/path/to/node`).
 - For Codex limits: the ChatGPT desktop app or the `codex` CLI, signed in.
 - For Claude limits: the Claude desktop app (it ships Claude Code) and a one‑time sign‑in to Claude Code in Terminal.
 
 ## Install
+
+**From source:**
+
+```bash
+git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git
+cd touchbar-ai-limits
+./scripts/install.sh
+```
 
 **From the latest release** (prebuilt app, no Swift build):
 
@@ -103,23 +121,13 @@ unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
 
 The prebuilt app is ad‑hoc signed but not notarized by Apple. Downloading with `curl` as above works as is; if you download the zip in a browser instead, macOS may refuse to start the app, so use the commands above or build from source.
 
-**From source:**
-
-```bash
-git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git
-cd touchbar-ai-limits
-./scripts/install.sh
-```
-
 Then, once:
 
-1. **Find the AI button** in the Control Strip. If it is missing, check System Settings → Keyboard → Touch Bar Settings → **Show Control Strip**.
+1. **Find the AI icon** in the menu bar and, with a Touch Bar, the AI button in the Control Strip. If the button is missing, check System Settings → Keyboard → Touch Bar Settings → **Show Control Strip**.
 2. **Sign in to Claude Code once** (only for Claude limits): run `~/.local/bin/claude` in Terminal, with a Claude Pro or Max subscription. Claude's limits show `N/A` until you have signed in.
 3. **Connect Cursor** (optional): click **Connect Cursor** in the menu bar panel (or Settings › Connect Cursor…) and approve the sign‑in in your browser. Cursor's command-line tool is installed if you don't have it.
 
    <img src="docs/screens/connect-cursor.png" width="460" alt="The Connect Cursor window with its three steps">
-
-   ![Cursor tapped on the AI layer](docs/screens/ai-cursor.png)
 4. **Local weather** (optional). Set `"location": {"auto": true}` in `settings.json`, restart the app and allow location when macOS asks. Coordinates are rounded to 0.1° (about 11 km), saved locally, and sent in that rounded form to Open‑Meteo to fetch the forecast. Otherwise the coordinates of the city set in `settings.json` are sent. To send nothing at all, remove the temperature and weather tiles from the Status layer.
 
 Running `install.sh` again updates everything in place. It keeps a `profiles.json` you have edited, and your `settings.json`. Use `./scripts/install.sh --reset-profiles` to go back to the default layout.
@@ -139,7 +147,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
    Control Strip "AI" button, menu bar panel, x on the panel
      normal → [ 🤖 AI → 📊 Status → 📅 Apps → 🤖 AI … ] → x → normal  (drawn by TouchBarLayers.app)
 
-   ai-quota.mjs (Node, every 5 min) ──► ~/Library/Caches/touchbar-layers/*.json ──► TouchBarLayers.app (Swift)
+   ai-quota.mjs (Node, every 1–5 min) ──► ~/Library/Caches/touchbar-layers/*.json ──► TouchBarLayers.app (Swift)
      • Codex: codex app-server                    ▲                                  draws the layer with the
      • Cursor: cursor-agent /usage (20 min)       │                                  private Touch Bar API
      • BTC / FX / weather                         │
@@ -147,6 +155,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
    Claude Code (while you use it) ────────────────┘ status line → rate_limits only, between the checks
 ```
 
+- **Menu bar panel.** Reads the same cached numbers as the layers. Its refresh button restarts the collector, which checks everything at once.
 - **Layers.** The app adds one **AI** button to the Control Strip and changes no macOS Touch Bar or Fn setting. A tap on it opens the next layer, which is drawn over the bar next to the Control Strip. The x on the panel closes it, and the menu bar panel can open a layer directly.
 - **Upgrading from an older version.** Older versions changed the Touch Bar settings and added Fn buttons (Quick Actions). On the first `install.sh` run the installer undoes that once: it restores your saved Touch Bar settings and removes only those Quick Actions (recognised by their content, other Quick Actions stay). It then prints a hint to run `sudo pkill TouchBarServer`, which is needed for the restored settings to take effect; the script never runs `sudo` itself.
 - **Codex.** `ai-quota.mjs` talks to the local `codex app-server` over JSON‑RPC (`account/rateLimits/read`). The account id in the response is discarded.
@@ -176,8 +185,6 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 
 **Language.** The app and its install scripts follow your system language (25 languages, English otherwise). To use another one, pick it under Settings › **Language** in the menu bar panel.
 
-![Status layer in Urdu](docs/screens/status-urdu.png)
-
 **`settings.json`** controls weather: `"location": {"auto": true}` to follow your Mac's location, or `"auto": false` with a fixed `"weather": {"name": "Berlin", "lat": 52.52, "lon": 13.41}`.
 
 ## Privacy and costs, honestly
@@ -191,22 +198,22 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 
 ## Caveats
 
-- **Private API.** Custom layers use Apple's private `DFRFoundation` framework (the same approach as MTMR and Pock). It works on macOS 15 but may break in a future release. No SIP changes, no code injection.
+- **Private API.** The Touch Bar layers use Apple's private `DFRFoundation` framework (the same approach as MTMR and Pock). It may break in a future macOS release; the menu bar panel does not depend on it. No SIP changes, no code injection.
 - **Ad‑hoc signing.** The app is built locally and signed ad hoc. After a rebuild macOS may ask for the location permission again.
 - Code comments are partly in Russian. The interface translations have not been reviewed by native speakers; corrections are welcome in `app/Resources/<language>.lproj`.
 
 ## Development
 
 ```bash
-~/.local/node/bin/node --test test/*.test.mjs   # unit tests for the data layer (Node 18+)
+node --test test/*.test.mjs   # unit tests for the data layer (Node 18+)
 ./scripts/build-app.sh                       # build the Swift app into build/
-~/.local/node/bin/node ai-quota.mjs --once   # one collection pass, prints a summary
+node ai-quota.mjs --once   # one collection pass, prints a summary
 ```
 
 Project layout:
 
 ```
-app/Sources/        Swift app: private Touch Bar wrapper, layers, tiles
+app/Sources/        Swift app: menu bar panel, private Touch Bar wrapper, layers, tiles
 ai-quota.mjs        collector daemon (Codex, Claude, market data, weather)
 lib/                pure functions, covered by tests
 scripts/            install, uninstall, restore of old Touch Bar settings, Claude Code status line
@@ -215,7 +222,15 @@ config/             default profiles and settings
 
 ## Credits
 
-[Genesius001](https://github.com/Genesius001) wrote the original [TouchBar Layers](https://github.com/Genesius001/touchbar-layers). [Saad Tahir](https://github.com/saadtahir-dev) maintains this edition. Please report problems with this edition [here](https://github.com/saadtahir-dev/touchbar-ai-limits/issues), not to the original project.
+This project started as a fork of [TouchBar Layers](https://github.com/Genesius001/touchbar-layers) by [Genesius001](https://github.com/Genesius001), who created the app, its layers and the first limits display. If you like it, please star the original too.
+
+<img src="docs/screens/touchbar-photo-wide.jpg" width="600" alt="The original TouchBar Layers on a MacBook Pro">
+
+_The original TouchBar Layers. Photo by Genesius001._
+
+The original stays focused on Codex and Claude on the Touch Bar. This edition goes its own way with the menu bar panel, Cursor, Macs without a Touch Bar and 25 languages. [Saad Tahir](https://github.com/saadtahir-dev) maintains it; please report its problems [here](https://github.com/saadtahir-dev/touchbar-ai-limits/issues), not to the original project.
+
+On your Mac the app is still called **TouchBar Layers** and uses the same files as the original, so installing one replaces the other. To switch back, install the original with `./scripts/install.sh --reset-profiles`, because it does not know this edition's AI layer.
 
 ## Contributing
 
@@ -225,4 +240,4 @@ Issues and pull requests are welcome, especially new tile types, other AI provid
 
 [MIT](LICENSE)
 
-*Not affiliated with Apple, OpenAI or Anthropic. ChatGPT, Codex, Claude and Touch Bar are trademarks of their respective owners.*
+*Not affiliated with Apple, OpenAI, Anthropic or Anysphere. ChatGPT, Codex, Claude, Cursor, Touch Bar and their logos are trademarks of their respective owners.*
