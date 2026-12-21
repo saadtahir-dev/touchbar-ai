@@ -10,7 +10,7 @@
 #   ~/Library/LaunchAgents/com.touchbarlayers.*.plist   автозапуск: приложение, сборщик, проверка Claude
 #   ~/.local/bin/claude                                 команда для Claude Code из приложения Claude
 #   ~/.claude/settings.json → statusLine                строка состояния Claude Code (остаток лимитов)
-#   ~/.claude/settings.json, ~/.codex/hooks.json, ~/.gemini/config/hooks.json   hooks for the Sessions layer
+#   ~/.claude/settings.json, ~/.codex/hooks.json, ~/.gemini/config/hooks.json, ~/.cursor/hooks.json   hooks for the Sessions layer
 # Если стояла старая версия (кнопки Fn), её настройки Touch Bar и кнопки Fn один раз откатываются (restore-touchbar.sh).
 # Откат: ./scripts/uninstall.sh
 set -euo pipefail
@@ -143,7 +143,7 @@ case $CLAUDE_RC in
   3) say status_busy ;;
   *) say status_fail "~/.claude/settings.json" ;;
 esac
-# Session status: hooks next to the user's own in Claude Code, Codex and Antigravity. A tool whose settings cannot be read is skipped.
+# Session status: hooks next to the user's own in Claude Code, Codex, Antigravity and Cursor. A tool whose settings cannot be read is skipped.
 HOOKED="$("$NODE" "$RUNTIME/scripts/session-hooks-setup.mjs" add "$NODE")" || true
 [ -z "$HOOKED" ] || say hooks_ok "$HOOKED"
 case "$HOOKED" in *Codex*) say hooks_codex ;; esac

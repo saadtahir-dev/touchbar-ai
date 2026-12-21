@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds or removes our session hooks in the settings of Claude Code, Codex and Antigravity.
+// Adds or removes our session hooks in the settings of Claude Code, Codex, Antigravity and Cursor.
 //   node session-hooks-setup.mjs add [node]   only for tools that are already used on this Mac; [node] runs the hooks:
 //                                             process.execPath would be a Homebrew version folder, gone after an upgrade
 //   node session-hooks-setup.mjs remove
@@ -16,6 +16,7 @@ const TOOLS = [
   { id: 'claude', name: 'Claude Code', dir: path.join(home, '.claude'), file: path.join(home, '.claude/settings.json') },
   { id: 'codex', name: 'Codex', dir: codex, file: path.join(codex, 'hooks.json') },
   { id: 'antigravity', name: 'Antigravity', dir: path.join(home, '.gemini/config'), file: path.join(home, '.gemini/config/hooks.json') },
+  { id: 'cursor', name: 'Cursor', dir: path.join(home, '.cursor'), file: path.join(home, '.cursor/hooks.json') },
 ];
 const command = `"${process.argv[3] || process.execPath}" "${path.join(path.dirname(fileURLToPath(import.meta.url)), 'session-hook.mjs')}"`;
 

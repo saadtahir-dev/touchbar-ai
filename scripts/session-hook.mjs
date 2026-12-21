@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Hook for Claude Code, Codex and Antigravity: node session-hook.mjs <claude|codex|antigravity>, the event comes as JSON on stdin.
+// Hook for Claude Code, Codex, Antigravity and Cursor: node session-hook.mjs <claude|codex|antigravity|cursor>, the event comes as JSON on stdin.
 // Writes one small file per session: tool, folder, state, terminal. No prompts, answers, commands or tokens.
 // It never decides anything for the tool: whatever happens here, the tool goes on as if there were no hook.
 import { promises as fs } from 'node:fs';
@@ -22,6 +22,7 @@ async function locked(file, work) {
 }
 
 async function main() {
+  if (process.env.TBL_PROBE) return; // our own Cursor usage check, see cursor-usage.py
   let raw = '';
   for await (const chunk of process.stdin) raw += chunk;
   const event = parseEvent(process.argv[2], JSON.parse(raw));
@@ -41,4 +42,4 @@ async function main() {
 }
 
 try { await main(); } catch {}
-if (process.argv[2] === 'antigravity') process.stdout.write('{}'); // it expects JSON; {} means "no opinion"
+if (['antigravity', 'cursor'].includes(process.argv[2])) process.stdout.write('{}'); // they expect JSON; {} means "no opinion"
