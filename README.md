@@ -81,7 +81,7 @@ When Claude Code or Codex asks for a permission, its pill turns red. Tap it to s
 
 - **Deny** refuses it. Claude Code then stops and waits for you, as with No in the terminal.
 - **Allow** allows it once.
-- **Always…** (Claude Code) first shows what would be allowed from now on, such as `npm view *`, then **Always allow** confirms it. It is the same choice Claude Code offers in the terminal, and it is saved in the same place.
+- **Always…** (Claude Code) first shows what would be allowed from now on, such as `npm view *`, then **Always allow** confirms it. The rule is the one Claude Code suggests and is saved in its own settings. It can be narrower than the choice in the terminal: for `python3 -c …` the terminal offers `python3 *`, the Touch Bar only that exact command. When Claude Code suggests no rule, **Open Terminal** is there instead.
 - **Open Terminal** leaves the question to the terminal.
 
 Swipe the command to read all of it. When it is very long, has several lines or contains invisible characters, there is no Allow: check it in the terminal. For file edits you see the file name, not the change. Hold a red pill to go straight to its terminal. You can always answer in the terminal instead.
