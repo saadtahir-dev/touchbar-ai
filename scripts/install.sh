@@ -10,6 +10,7 @@
 #   ~/Library/LaunchAgents/com.touchbarlayers.*.plist   автозапуск: приложение, сборщик, проверка Claude
 #   ~/.local/bin/claude                                 команда для Claude Code из приложения Claude
 #   ~/.claude/settings.json → statusLine                строка состояния Claude Code (остаток лимитов)
+#   ~/.claude/settings.json, ~/.codex/hooks.json, ~/.gemini/config/hooks.json   hooks for the Sessions layer
 # Если стояла старая версия (кнопки Fn), её настройки Touch Bar и кнопки Fn один раз откатываются (restore-touchbar.sh).
 # Откат: ./scripts/uninstall.sh
 set -euo pipefail
@@ -55,7 +56,7 @@ say files
 rm -rf "$RUNTIME.new" && mkdir -p "$RUNTIME.new/scripts" "$RUNTIME.new/config"
 cp -R "$ROOT/ai-quota.mjs" "$ROOT/lib" "$RUNTIME.new/"
 cp "$ROOT/config/settings.json" "$ROOT/config/profiles.json" "$RUNTIME.new/config/"
-cp "$ROOT"/scripts/{claude-statusline.mjs,claude-cli.sh,l10n.sh,cursor-usage.py,cursor-connect.sh} "$RUNTIME.new/scripts/"
+cp "$ROOT"/scripts/{claude-statusline.mjs,claude-cli.sh,l10n.sh,cursor-usage.py,cursor-connect.sh,session-hook.mjs,session-hooks-setup.mjs} "$RUNTIME.new/scripts/"
 cp "$ROOT/scripts/claude-statusline.mjs" "$SUPPORT/bin/"
 [ -f "$SUPPORT/settings.json" ] || cp "$ROOT/config/settings.json" "$SUPPORT/settings.json"
 # Свою раскладку не затираем: стандартную кладём, только если своей нет (или по --reset-profiles).
@@ -142,6 +143,10 @@ case $CLAUDE_RC in
   3) say status_busy ;;
   *) say status_fail "~/.claude/settings.json" ;;
 esac
+# Session status: hooks next to the user's own in Claude Code, Codex and Antigravity. A tool whose settings cannot be read is skipped.
+HOOKED="$("$NODE" "$RUNTIME/scripts/session-hooks-setup.mjs" add "$NODE")" || true
+[ -z "$HOOKED" ] || say hooks_ok "$HOOKED"
+case "$HOOKED" in *Codex*) say hooks_codex ;; esac
 
 # 6. Запуск.
 trap - ERR
