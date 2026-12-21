@@ -19,3 +19,22 @@
 "Cursor is connected. Open the AI layer to see your usage." = "Cursor is connected. Open the AI layer to see your usage.";
 "Done" = "Done";
 "Try Again" = "Try Again";
+
+"%@ plan" = "%@ plan";
+"%d%% left" = "%d%% left";
+"5-hour" = "5-hour";
+"AI limits" = "AI limits";
+"Monthly" = "Monthly";
+"No data yet" = "No data yet";
+"Off" = "Off";
+"Refresh now" = "Refresh now";
+"resets %@" = "resets %@";
+"resetting" = "resetting";
+"Settings" = "Settings";
+"Show your Cursor plan usage too" = "Show your Cursor plan usage too";
+"Touch Bar layer" = "Touch Bar layer";
+"Updated %@ ago" = "Updated %@ ago";
+"Weekly" = "Weekly";
+"Claude open · checking every minute" = "Claude open · checking every minute";
+"Claude closed · checking every 5 min" = "Claude closed · checking every 5 min";
+"Updating…" = "Updating…";
