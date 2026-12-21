@@ -44,3 +44,9 @@
 "Ready" = "Ready";
 "No open sessions" = "No open sessions";
 "Show state icons" = "Show state icons";
+"Allow" = "Allow";
+"Deny" = "Deny";
+"Always…" = "Always…";
+"Always allow" = "Always allow";
+"All file edits in this session" = "All file edits in this session";
+"Open Terminal" = "Open Terminal";

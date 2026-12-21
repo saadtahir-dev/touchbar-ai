@@ -44,3 +44,9 @@
 "Ready" = "準備完了";
 "No open sessions" = "開いているセッションはありません";
 "Show state icons" = "状態アイコンを表示";
+"Allow" = "許可";
+"Deny" = "拒否";
+"Always…" = "常に…";
+"Always allow" = "常に許可";
+"All file edits in this session" = "このセッションでのすべてのファイル編集";
+"Open Terminal" = "ターミナルを開く";

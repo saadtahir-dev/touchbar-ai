@@ -44,3 +44,9 @@
 "Ready" = "Bereit";
 "No open sessions" = "Keine offenen Sitzungen";
 "Show state icons" = "Statussymbole anzeigen";
+"Allow" = "Erlauben";
+"Deny" = "Ablehnen";
+"Always…" = "Immer…";
+"Always allow" = "Immer erlauben";
+"All file edits in this session" = "Alle Dateiänderungen in dieser Sitzung";
+"Open Terminal" = "Terminal öffnen";

@@ -44,3 +44,9 @@
 "Ready" = "Готово";
 "No open sessions" = "Немає відкритих сесій";
 "Show state icons" = "Показувати значки стану";
+"Allow" = "Дозволити";
+"Deny" = "Відхилити";
+"Always…" = "Завжди…";
+"Always allow" = "Завжди дозволяти";
+"All file edits in this session" = "Усі зміни файлів у цій сесії";
+"Open Terminal" = "Термінал";
