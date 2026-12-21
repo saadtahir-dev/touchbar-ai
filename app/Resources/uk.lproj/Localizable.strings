@@ -50,3 +50,9 @@
 "Always allow" = "Завжди дозволяти";
 "All file edits in this session" = "Усі зміни файлів у цій сесії";
 "Open Terminal" = "Термінал";
+"Connect" = "Підключити";
+"Connect sessions" = "Підключити сесії";
+"Disconnect sessions" = "Відключити сесії";
+"See which AI sessions wait for you" = "Видно, які сесії ШІ чекають на вас";
+"Some settings could not be changed. They were left as they were." = "Частину налаштувань змінити не вдалося. Вони залишилися без змін.";
+"Sessions consent" = "TouchBar Layers додає хуки в налаштування Claude Code, Codex, Antigravity і Cursor — для тих програм, якими ви користуєтеся. Вони повідомляють теку і стан кожної сесії. На Маці з Touch Bar там само можна дозволяти або відхиляти команди Claude Code і Codex. Ваші запити й команди не зберігаються. У Codex один раз введіть /hooks і дозвольте нові хуки. Відключити можна будь-коли в налаштуваннях.";

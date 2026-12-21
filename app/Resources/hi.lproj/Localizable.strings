@@ -50,3 +50,9 @@
 "Always allow" = "हमेशा अनुमति दें";
 "All file edits in this session" = "इस सेशन में फ़ाइलों के सभी बदलाव";
 "Open Terminal" = "Terminal खोलें";
+"Connect" = "कनेक्ट करें";
+"Connect sessions" = "सेशन कनेक्ट करें";
+"Disconnect sessions" = "सेशन डिस्कनेक्ट करें";
+"See which AI sessions wait for you" = "देखें कि कौन से AI सेशन आपका इंतज़ार कर रहे हैं";
+"Some settings could not be changed. They were left as they were." = "कुछ सेटिंग्स बदली नहीं जा सकीं। वे पहले जैसी ही हैं।";
+"Sessions consent" = "TouchBar Layers आपके इस्तेमाल वाले टूल के लिए Claude Code, Codex, Antigravity और Cursor की सेटिंग्स में हुक जोड़ता है। वे हर सेशन का फ़ोल्डर और स्थिति बताते हैं। Touch Bar वाले Mac पर आप वहीं से Claude Code और Codex के कमांड को अनुमति दे सकते हैं या मना कर सकते हैं। आपके प्रॉम्प्ट और कमांड सहेजे नहीं जाते। Codex में एक बार /hooks लिखें और नए हुक को मंज़ूरी दें। आप सेटिंग्स में कभी भी डिस्कनेक्ट कर सकते हैं।";

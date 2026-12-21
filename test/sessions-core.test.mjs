@@ -184,7 +184,12 @@ test('setup keeps a broken settings file and the mode of a good one', async (t) 
   assert.equal(await fs.readFile(settings, 'utf8'), '{ broken');
   await fs.writeFile(settings, '{"model":"opus"}', { mode: 0o600 });
   await fs.chmod(settings, 0o640);
+  assert.equal(setup('remove').status, 0);
+  assert.equal(setup('refresh').stdout, ''); // not connected: an update changes nothing
+  assert.deepEqual(JSON.parse(await fs.readFile(settings, 'utf8')), { model: 'opus' });
   assert.equal(setup('add').status, 0);
+  await fs.writeFile(settings, '{"model":"opus"}');
+  assert.equal(setup('refresh').stdout.trim(), 'Claude Code');
   assert.equal((await fs.stat(settings)).mode & 0o777, 0o640);
   assert.equal(setup('add').stdout, '');
   assert.equal(setup('remove').status, 0);

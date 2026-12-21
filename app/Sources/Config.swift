@@ -28,6 +28,8 @@ struct ProfileConfig: Decodable {
     let name: String
     let native: Bool?         // only so loadConfig can drop System/Native entries from old configs
     let items: [ItemConfig]?
+
+    var showsSessions: Bool { items?.contains { $0.type == "sessions" } == true }
 }
 
 struct Config: Decodable {

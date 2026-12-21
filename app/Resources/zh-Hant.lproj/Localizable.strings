@@ -50,3 +50,9 @@
 "Always allow" = "永遠允許";
 "All file edits in this session" = "此工作階段中的所有檔案編輯";
 "Open Terminal" = "打開終端機";
+"Connect" = "連線";
+"Connect sessions" = "連線工作階段";
+"Disconnect sessions" = "中斷工作階段連線";
+"See which AI sessions wait for you" = "查看哪些 AI 工作階段在等你";
+"Some settings could not be changed. They were left as they were." = "部分設定無法更改，已保持原狀。";
+"Sessions consent" = "TouchBar Layers 會為你使用的工具在 Claude Code、Codex、Antigravity 和 Cursor 的設定中加入掛鉤。它們會回報每個工作階段的檔案夾和狀態。在配備觸控列的 Mac 上，你還可以直接允許或拒絕 Claude Code 和 Codex 的指令。你的提示和指令不會被儲存。請在 Codex 中輸入一次 /hooks 並信任新的掛鉤。你可以隨時在設定中中斷連線。";

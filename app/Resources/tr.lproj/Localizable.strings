@@ -50,3 +50,9 @@
 "Always allow" = "Her zaman izin ver";
 "All file edits in this session" = "Bu oturumdaki tüm dosya düzenlemeleri";
 "Open Terminal" = "Terminal’i aç";
+"Connect" = "Bağlan";
+"Connect sessions" = "Oturumları bağla";
+"Disconnect sessions" = "Oturumların bağlantısını kes";
+"See which AI sessions wait for you" = "Hangi yapay zekâ oturumlarının sizi beklediğini görün";
+"Some settings could not be changed. They were left as they were." = "Bazı ayarlar değiştirilemedi. Oldukları gibi bırakıldılar.";
+"Sessions consent" = "TouchBar Layers, kullandığınız araçlar için Claude Code, Codex, Antigravity ve Cursor ayarlarına kancalar ekler. Bunlar her oturumun klasörünü ve durumunu bildirir. Touch Bar’lı bir Mac’te Claude Code ve Codex komutlarına oradan izin verebilir veya reddedebilirsiniz. İstemleriniz ve komutlarınız kaydedilmez. Codex’te bir kez /hooks yazın ve yeni kancalara güvenin. Bağlantıyı istediğiniz zaman ayarlardan kesebilirsiniz.";

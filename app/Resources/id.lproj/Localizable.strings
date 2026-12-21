@@ -50,3 +50,9 @@
 "Always allow" = "Selalu izinkan";
 "All file edits in this session" = "Semua perubahan file di sesi ini";
 "Open Terminal" = "Buka Terminal";
+"Connect" = "Hubungkan";
+"Connect sessions" = "Hubungkan sesi";
+"Disconnect sessions" = "Putuskan sesi";
+"See which AI sessions wait for you" = "Lihat sesi AI mana yang menunggu Anda";
+"Some settings could not be changed. They were left as they were." = "Beberapa pengaturan tidak dapat diubah dan dibiarkan seperti semula.";
+"Sessions consent" = "TouchBar Layers menambahkan hook ke pengaturan Claude Code, Codex, Antigravity, dan Cursor, untuk alat yang Anda gunakan. Hook melaporkan folder dan status setiap sesi. Di Mac dengan Touch Bar, Anda juga dapat mengizinkan atau menolak perintah Claude Code dan Codex di sana. Prompt dan perintah Anda tidak disimpan. Di Codex, ketik /hooks sekali dan percayai hook yang baru. Anda dapat memutuskannya kapan saja di Pengaturan.";

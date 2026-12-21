@@ -34,9 +34,9 @@ _Pictures show sample data._
 Click the AI icon in the menu bar. Click anywhere else to close it.
 
 - **One card per tool**, with percent **left**, a bar and the time each window resets. Tools you don't have are not shown.
-- **Sessions**: every open session with its project folder and state. Click one to go to its terminal.
+- **Sessions**, once connected: every open session with its project folder and state. Click one to go to its terminal.
 - **Refresh** at the top right. It spins and says "Updating…" until new numbers arrive.
-- **Settings** (gear): language, and connecting or disconnecting Cursor. The power button quits the app.
+- **Settings** (gear): language, state icons, and connecting or disconnecting Cursor and sessions. The power button quits the app.
 - **Touch Bar layer**: open a layer, or turn it off. Only on Macs with a Touch Bar. An open layer hides while the panel is open and comes back when you close it.
 
 ## The Touch Bar layers
@@ -62,6 +62,8 @@ With two or more, you see their logos. Tap a logo to open its limits, tap it aga
 Tap the limits to open the app, or long‑press them to refresh.
 
 ### Sessions
+
+**Off until you turn it on:** click **Connect** under Sessions in the menu bar panel. It adds hooks to the settings of the tools you use, and only then does this layer appear. **Disconnect sessions** under Settings removes them again.
 
 One pill for every Claude Code, Codex, Antigravity or Cursor session open in a terminal, with the name of its project folder. The ones that wait for you come first:
 
@@ -101,7 +103,7 @@ The gaps come from what each tool tells other apps:
 - **Antigravity and Cursor** do not report that they wait for a permission. A session that waits for you looks the same as one that works: orange. Tap it to check. After you cancel one of their permission prompts, it can stay orange until your next message.
 - **Codex** does not accept "always" from other apps, so choose that in the terminal. It also shows no question of its own while the Touch Bar has it: after 10 seconds without a tap, or at once when the Sessions layer is not open, the question appears in the terminal as usual. And it runs new hooks only after you trust them: type `/hooks` in Codex once, and again after an update that changes them.
 - **Claude Code** asks in the terminal and on the Touch Bar at the same time. If you allow a command in the terminal, the pill stays red until that command has finished. Its multiple-choice questions and plans are answered in the terminal.
-- **Only sessions in a terminal** are shown, not those in desktop apps, Cursor's app included. Sessions that were open before the installation appear with their next message; some tools need a restart first.
+- **Only sessions in a terminal** are shown, not those in desktop apps, Cursor's app included. Sessions that were open before you connected appear with their next message; some tools need a restart first.
 
 ### Status
 
@@ -205,7 +207,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
 - **Codex.** `ai-quota.mjs` talks to the local `codex app-server` over JSON‑RPC (`account/rateLimits/read`). The account id in the response is discarded.
 - **Claude.** Every 5 minutes, or every minute while Claude Code or the Claude app is open, `ai-quota.mjs` runs `claude -p /usage`, which reports the whole account, including claude.ai and your other devices, and uses no tokens. It starts Claude Code without a window and exits; if its text cannot be read, the last known numbers stay. Between these checks, Claude Code passes `rate_limits` (5‑hour and 7‑day, percent used and reset time) to its status line command. The status line script saves **only** those numbers, so they update at once while you use Claude Code. TouchBar Layers reads and stores no sign-in tokens.
 - **Cursor.** Only after **Connect Cursor…**: every 20 minutes `cursor-usage.py` starts Cursor's own command-line tool in an empty folder, opens its `/usage` screen and reads the percentage and the reset date. It sends no prompt and reads no token, and the tool is blocked from Documents, Desktop, Downloads, iCloud Drive and your AI skills meanwhile; the tool keeps its own sign‑in. **Disconnect Cursor** stops it. If a new version of the tool changes that screen, the limits turn grey instead of showing wrong numbers.
-- **Sessions.** The installer adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/config/hooks.json` and `~/.cursor/hooks.json`, for the tools you use, next to any hooks you already have. When a session starts, gets a message, asks for a permission, finishes a tool or ends, the tool runs `session-hook.mjs`, which writes the session's folder, state and terminal to `~/Library/Caches/touchbar-layers/sessions`. When Claude Code or Codex asks for a permission, the hook also passes the question to the app over a local socket that only your user can open, and returns your tap. Without a tap it decides nothing, and the tool asks in the terminal as usual.
+- **Sessions.** Only after **Connect**: the app adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/config/hooks.json` and `~/.cursor/hooks.json`, for the tools you use, next to any hooks you already have. When a session starts, gets a message, asks for a permission, finishes a tool or ends, the tool runs `session-hook.mjs`, which writes the session's folder, state and terminal to `~/Library/Caches/touchbar-layers/sessions`. When Claude Code or Codex asks for a permission, the hook also passes the question to the app over a local socket that only your user can open, and returns your tap. Without a tap it decides nothing, and the tool asks in the terminal as usual.
 - **Status data.** Crypto prices from Coinbase, exchange rates from open.er-api.com, weather from Open‑Meteo. All free, no API keys. Only the pairs that appear as tiles in your layout are requested.
 - **No flicker.** Tiles update in place; during a refresh the previous values stay until new ones arrive.
 

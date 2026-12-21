@@ -50,3 +50,9 @@
 "Always allow" = "Luôn cho phép";
 "All file edits in this session" = "Mọi chỉnh sửa tệp trong phiên này";
 "Open Terminal" = "Mở Terminal";
+"Connect" = "Kết nối";
+"Connect sessions" = "Kết nối phiên";
+"Disconnect sessions" = "Ngắt kết nối phiên";
+"See which AI sessions wait for you" = "Xem phiên AI nào đang chờ bạn";
+"Some settings could not be changed. They were left as they were." = "Không thể thay đổi một số cài đặt. Chúng được giữ nguyên.";
+"Sessions consent" = "TouchBar Layers thêm hook vào cài đặt của Claude Code, Codex, Antigravity và Cursor, cho các công cụ bạn dùng. Chúng báo thư mục và trạng thái của từng phiên. Trên máy Mac có Touch Bar, bạn cũng có thể cho phép hoặc từ chối lệnh của Claude Code và Codex tại đó. Câu lệnh và nội dung của bạn không được lưu. Trong Codex, gõ /hooks một lần và tin cậy các hook mới. Bạn có thể ngắt kết nối bất cứ lúc nào trong Cài đặt.";
