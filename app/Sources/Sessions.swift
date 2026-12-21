@@ -1,4 +1,4 @@
-// Open Claude Code, Codex and Antigravity sessions. scripts/session-hook.mjs writes one file per session
+// Open Claude Code, Codex, Antigravity and Cursor sessions. scripts/session-hook.mjs writes one file per session
 // into ~/Library/Caches/touchbar-layers/sessions; the rules for the states are in lib/sessions-core.mjs.
 
 import AppKit
@@ -56,7 +56,7 @@ struct Session: Decodable, Identifiable, Equatable {
         for file in files where file.pathExtension == "json" {
             guard let data = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(Session.self, from: data) else { continue }
             guard s.isRunning else { try? FileManager.default.removeItem(at: file); continue }
-            // Antigravity does not say when a conversation is left for a new one in the same terminal: the latest one counts.
+            // Some tools do not say when a conversation is left for a new one in the same terminal: the latest one counts.
             if let other = byTerminal[s.tty], other.at > s.at { continue }
             byTerminal[s.tty] = s
         }

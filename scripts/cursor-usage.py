@@ -36,7 +36,7 @@ class Run:
         if pid == 0:
             os.chdir(WORK)
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack('HHHH', 60, 140, 0, 0))  # before the tool starts: no race
-            env = {'HOME': HOME, 'USER': os.environ.get('USER', ''), 'LOGNAME': os.environ.get('USER', ''),
+            env = {'TBL_PROBE': '1', 'HOME': HOME, 'USER': os.environ.get('USER', ''), 'LOGNAME': os.environ.get('USER', ''),
                    'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'TERM': 'xterm-256color', 'LANG': 'en_GB.UTF-8',
                    'SHELL': '/bin/bash', 'CURSOR_CONFIG_DIR': self.cfg}
             os.execve('/usr/bin/sandbox-exec', ['sandbox-exec', '-p', PROFILE, CLI, *TRUST, '--mode', 'ask'], env)

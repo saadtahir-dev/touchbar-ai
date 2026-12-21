@@ -60,6 +60,14 @@ test('Antigravity: camelCase events, subagents are skipped', () => {
   assert.equal(parseEvent('antigravity', { ...e, rootConversationId: 'other' }), null);
 });
 
+test('Cursor: folder from workspace_roots, no waiting state', () => {
+  const e = (hook_event_name) => ({ session_id: 'c1', hook_event_name, workspace_roots: ['/p/x'] });
+  assert.equal(run('cursor', [e('sessionStart'), e('beforeSubmitPrompt')]).state, 'working');
+  assert.equal(run('cursor', [e('beforeSubmitPrompt'), e('stop')]).state, 'ready');
+  assert.equal(run('cursor', [e('beforeSubmitPrompt')]).cwd, '/p/x');
+  assert.equal(run('cursor', [e('beforeSubmitPrompt'), e('sessionEnd')]), null);
+});
+
 test('unknown events and ids that are not safe file names are ignored', () => {
   assert.equal(parseEvent('claude', claude('PreToolUse')), null);
   assert.equal(parseEvent('claude', claude('Stop', { session_id: '../../x' })), null);
@@ -92,6 +100,12 @@ test('hooks go in next to existing ones and come out without a trace', () => {
     assert.deepEqual(removeHooks(tool, added), mine);
     assert.deepEqual(removeHooks(tool, addHooks(tool, {}, cmd)), {});
   }
+  const cursor = { version: 1, hooks: { stop: [{ command: './audit.sh' }] } };
+  const both = addHooks('cursor', cursor, cmd);
+  assert.deepEqual(both.hooks.stop.map((h) => h.command), ['./audit.sh', `${cmd} cursor`]);
+  assert.deepEqual(removeHooks('cursor', both), cursor);
+  assert.equal(addHooks('cursor', {}, cmd).version, 1);
+  assert.deepEqual(removeHooks('cursor', addHooks('cursor', {}, cmd)), {});
   const other = { lint: { Stop: [] } };
   const added = addHooks('antigravity', other, cmd);
   assert.deepEqual(Object.keys(added['touchbar-layers']), Object.keys(EVENTS.antigravity));
