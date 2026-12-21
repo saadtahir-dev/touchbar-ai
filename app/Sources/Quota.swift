@@ -232,6 +232,7 @@ final class ToolsView: NSStackView {
             let path = e.tool.apps.first { FileManager.default.fileExists(atPath: $0) }
             if e.image.image == nil || path != e.app {
                 e.image.image = path.map { NSWorkspace.shared.icon(forFile: URL(fileURLWithPath: $0).resolvingSymlinksInPath().path) }
+                    ?? Bundle.main.image(forResource: e.tool.id) // Codex without its app, only the command-line tool
                     ?? NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
             }
             e.app = path
