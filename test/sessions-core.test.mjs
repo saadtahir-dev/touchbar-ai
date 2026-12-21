@@ -38,6 +38,10 @@ test('compacting in the middle of a turn keeps the state', () => {
   assert.equal(run('claude', [claude('UserPromptSubmit'), claude('SessionStart', { source: 'compact' })]).state, 'working');
 });
 
+test('a session keeps the folder it was started in', () => {
+  assert.equal(run('claude', [claude('SessionStart'), claude('Stop', { cwd: '/p/app/sub' })]).cwd, '/p/app');
+});
+
 test('since moves only when the state changes', () => {
   const s = run('claude', [claude('UserPromptSubmit'), claude('PostToolUse', bash('a')), claude('PostToolUse', bash('b'))]);
   assert.equal(s.since, 't0');

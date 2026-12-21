@@ -14,6 +14,13 @@ struct Session: Decodable, Identifiable, Equatable {
             case .ready: tr("Ready")
             }
         }
+        var symbol: String {
+            switch self {
+            case .waiting: "exclamationmark.circle.fill"
+            case .working: "arrow.triangle.2.circlepath"
+            case .ready: "checkmark.circle.fill"
+            }
+        }
         var color: NSColor {
             switch self {
             case .waiting: .systemOrange
@@ -153,9 +160,10 @@ final class SessionsView: NSScrollView {
         title.textColor = .white
         title.lineBreakMode = .byTruncatingMiddle
         title.widthAnchor.constraint(lessThanOrEqualToConstant: 120).isActive = true
-        let state = NSTextField(labelWithString: s.state.label)
-        state.font = .systemFont(ofSize: 13, weight: s.state == .waiting ? .semibold : .regular)
-        state.textColor = s.state.color
+        let state = NSImageView()
+        state.image = NSImage(systemSymbolName: s.state.symbol, accessibilityDescription: nil)
+        state.symbolConfiguration = .init(pointSize: 15, weight: .semibold)
+        state.contentTintColor = s.state.color
         let row = NSStackView(views: [icon, title, state])
         row.spacing = 6
         let pill = TapView(content: row, run: s.open, runLong: nil)
