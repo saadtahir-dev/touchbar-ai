@@ -9,7 +9,7 @@ See how much of each subscription is left and when it resets, without opening a 
 Free and open source. No API keys, no Keychain access, no sign-in tokens read, and checking your limits uses none of them.
 
 <p>
-  <img src="docs/screens/panel-dark.png" width="360" alt="The menu bar panel: Claude, Codex and Cursor limits with reset times, and the Touch Bar layer switch">
+  <img src="docs/screens/panel-dark.png" width="360" alt="The menu bar panel: Claude, Codex and Cursor limits with reset times, open sessions and the Touch Bar layer switch">
   <img src="docs/screens/panel-light.png" width="360" alt="The same panel in light mode on a Mac without a Touch Bar">
 </p>
 
@@ -67,6 +67,8 @@ Tap the limits to open the app, or long‑press them to refresh.
 
 One pill for every Claude Code, Codex, Antigravity or Cursor session open in a terminal, with the name of its project folder. The ones that wait for you come first:
 
+![Sessions layer: web-shop waits, api-server and mobile-app work, blog is ready](docs/screens/sessions.png)
+
 | Pill | State | Meaning |
 |---|---|---|
 | red | Waiting | it asks for a permission or has a question |
@@ -81,10 +83,14 @@ Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macO
 
 When Claude Code or Codex asks for a permission, its pill turns red. Tap it to see the command and answer on the Touch Bar:
 
+![The command npm install stripe with Deny, Allow and Always buttons](docs/screens/sessions-allow.png)
+
 - **Deny** refuses it. Claude Code then stops and waits for you, as with No in the terminal.
 - **Allow** allows it once.
 - **Always…** (Claude Code) first shows what would be allowed from now on, such as `npm view *`, then **Always allow** confirms it. The rule is the one Claude Code suggests and is saved in its own settings. It can be narrower than the choice in the terminal: for `python3 -c …` the terminal offers `python3 *`, the Touch Bar only that exact command. When Claude Code suggests no rule, **Open Terminal** is there instead.
 - **Open Terminal** leaves the question to the terminal.
+
+![After Always: npm install * with an Always allow button](docs/screens/sessions-always.png)
 
 Swipe the command to read all of it. When it is very long, has several lines or contains invisible characters, there is no Allow: check it in the terminal. For file edits you see the file name, not the change. Hold a red pill to go straight to its terminal. You can always answer in the terminal instead.
 
