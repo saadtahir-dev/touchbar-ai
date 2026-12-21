@@ -54,9 +54,6 @@
             "action": "launchApp",
             "app": "/System/Applications/Weather.app"
           }
-        },
-        {
-          "type": "clock"
         }
       ]
     },
