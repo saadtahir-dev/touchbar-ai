@@ -12,6 +12,7 @@
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppleEventsUsageDescription</key><string>Used to show the Terminal tab of the session you tap.</string>
   <key>NSLocationUsageDescription</key><string>Used to show the weather where you are. Your location is rounded to about 11 km and sent only to the weather service.</string>
 </dict>
 </plist>

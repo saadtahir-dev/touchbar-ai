@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude باز است · بررسی هر دقیقه";
 "Claude closed · checking every 5 min" = "Claude بسته است · بررسی هر 5 دقیقه";
 "Updating…" = "در حال به‌روزرسانی…";
+"Sessions" = "نشست‌ها";
+"Waiting" = "در انتظار شما";
+"Working" = "در حال کار";
+"Ready" = "آماده";
+"No open sessions" = "هیچ نشست بازی نیست";

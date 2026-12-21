@@ -9,6 +9,7 @@ final class PanelModel {
     struct Layer: Identifiable { let id: String?; let name: String }
 
     var cache: QuotaCache?
+    var sessions: [Session] = []
     var now = Date()
     var claudeOpen = false
     var layers: [Layer] = []
@@ -22,6 +23,7 @@ final class PanelModel {
     @ObservationIgnored var pickLayer: (String?) -> Void = { _ in }
     @ObservationIgnored var pickLanguage: (String?) -> Void = { _ in }
     @ObservationIgnored var connectCursor: () -> Void = {}
+    @ObservationIgnored var openSession: (Session) -> Void = { _ in }
     @ObservationIgnored private var refreshTimeout: Task<Void, Never>?
     @ObservationIgnored private var refreshStarted = Date.distantFuture
 
@@ -29,6 +31,7 @@ final class PanelModel {
 
     func reload() {
         cache = QuotaLogic.load()
+        sessions = Session.load()
         now = Date()
         cursorInstalled = Cursor.installed
         cursorConnected = Cursor.connected
@@ -123,6 +126,7 @@ struct LimitsPanel: View {
                 ProviderCard(name: Self.names[item.id] ?? item.id, provider: item.provider, now: model.now)
             }
             if model.cursorInstalled && !model.cursorConnected { connectCursor }
+            if !model.sessions.isEmpty { sessionSection.padding(.top, 10) }
             if model.touchBar && !model.layers.isEmpty { layerSection.padding(.top, 10) }
             Divider()
             Text(tr(model.claudeOpen ? "Claude open · checking every minute" : "Claude closed · checking every 5 min"))
@@ -193,6 +197,15 @@ struct LimitsPanel: View {
         .background(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 
+    private var sessionSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(tr("Sessions")).font(.system(size: 15, weight: .semibold))
+            VStack(spacing: 2) {
+                ForEach(model.sessions) { SessionRow(session: $0, open: model.openSession) }
+            }
+        }
+    }
+
     private var layerSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(tr("Touch Bar layer")).font(.system(size: 15, weight: .semibold))
@@ -221,6 +234,32 @@ struct LimitsPanel: View {
 
     static func age(_ t: TimeInterval) -> String {
         t < 60 ? "\(max(0, Int(t)))s" : QuotaLogic.duration(t)
+    }
+}
+
+struct SessionRow: View {
+    let session: Session
+    let open: (Session) -> Void
+
+    var body: some View {
+        Button { open(session) } label: {
+            HStack(spacing: 8) {
+                if let icon = session.icon { Image(nsImage: icon).resizable().scaledToFit().frame(width: 20, height: 20) }
+                Text(session.title).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                Spacer()
+                Circle().fill(Color(nsColor: session.state.color)).frame(width: 7, height: 7)
+                Text(session.state.label)
+                    .font(.system(size: 12, weight: session.state == .waiting ? .semibold : .regular))
+                    .foregroundStyle(session.state == .waiting ? .primary : .secondary)
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 32)
+            .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(session.spoken)
+        .help(session.cwd)
     }
 }
 

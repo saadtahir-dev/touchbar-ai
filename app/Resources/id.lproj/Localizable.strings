@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude terbuka · cek tiap menit";
 "Claude closed · checking every 5 min" = "Claude tertutup · cek tiap 5 menit";
 "Updating…" = "Memperbarui…";
+"Sessions" = "Sesi";
+"Waiting" = "Menunggu";
+"Working" = "Bekerja";
+"Ready" = "Siap";
+"No open sessions" = "Tidak ada sesi terbuka";

@@ -14,3 +14,5 @@
 "dry_done" = "یہ صرف آزمائش تھی، کچھ تبدیل نہیں ہوا";
 "removed" = "TouchBar Layers ہٹا دیا گیا ہے";
 "claude_missing" = "Claude Code نہیں ملا۔ Claude ایپ ایک بار کھولیں اور دوبارہ کوشش کریں۔";
+"hooks_ok" = "سیشن کی حالت منسلک ہو گئی: %s";
+"hooks_codex" = "صرف Codex: Codex میں ایک بار /hooks لکھیں اور نئے ہکس کی اجازت دیں";

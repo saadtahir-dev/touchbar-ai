@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "Used to show the weather where you are. Your location is rounded to about 11 km and sent only to the weather service.";
+"NSAppleEventsUsageDescription" = "Used to show the Terminal tab of the session you tap.";

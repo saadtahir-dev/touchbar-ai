@@ -8,6 +8,13 @@
       ]
     },
     {
+      "id": "sessions",
+      "name": "Sessions",
+      "items": [
+        { "type": "sessions" }
+      ]
+    },
+    {
       "id": "monitor",
       "name": "Status",
       "items": [

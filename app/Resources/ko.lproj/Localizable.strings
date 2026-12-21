@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude 열림 · 매분 확인";
 "Claude closed · checking every 5 min" = "Claude 닫힘 · 5분마다 확인";
 "Updating…" = "업데이트 중…";
+"Sessions" = "세션";
+"Waiting" = "대기 중";
+"Working" = "작업 중";
+"Ready" = "준비됨";
+"No open sessions" = "열린 세션 없음";

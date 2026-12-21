@@ -14,3 +14,5 @@
 "dry_done" = "Пробный запуск, ничего не изменено";
 "removed" = "TouchBar Layers удалён";
 "claude_missing" = "Claude Code не найден. Откройте приложение Claude один раз и повторите.";
+"hooks_ok" = "Состояние сессий подключено: %s";
+"hooks_codex" = "Только для Codex: один раз введите /hooks в Codex и разрешите новые хуки";

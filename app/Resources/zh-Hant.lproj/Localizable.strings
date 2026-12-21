@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude 已開啟 · 每分鐘檢查";
 "Claude closed · checking every 5 min" = "Claude 已關閉 · 每 5 分鐘檢查";
 "Updating…" = "正在更新…";
+"Sessions" = "工作階段";
+"Waiting" = "等待中";
+"Working" = "進行中";
+"Ready" = "就緒";
+"No open sessions" = "沒有開啟的工作階段";

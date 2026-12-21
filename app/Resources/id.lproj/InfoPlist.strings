@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "Digunakan untuk menampilkan cuaca di tempat Anda. Lokasi Anda dibulatkan hingga sekitar 11 km dan hanya dikirim ke layanan cuaca.";
+"NSAppleEventsUsageDescription" = "Digunakan untuk menampilkan tab Terminal dari sesi yang Anda ketuk.";

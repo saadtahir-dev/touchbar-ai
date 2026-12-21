@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "Används för att visa vädret där du är. Din plats avrundas till cirka 11 km och skickas bara till vädertjänsten.";
+"NSAppleEventsUsageDescription" = "Används för att visa Terminal-fliken för sessionen du trycker på.";

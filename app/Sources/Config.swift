@@ -10,7 +10,7 @@ struct ActionConfig: Decodable {
 }
 
 struct ItemConfig: Decodable {
-    let type: String?         // text (по умолчанию) | appIcon | quota | tools
+    let type: String?         // text (по умолчанию) | appIcon | quota | tools | sessions
     let text: String?
     let color: String?        // "R,G,B" 0–255
     let width: Double?
@@ -39,6 +39,7 @@ enum Paths {
     static let support = home.appendingPathComponent("Library/Application Support/touchbar-layers", isDirectory: true)
     static let quotaDir = home.appendingPathComponent("Library/Caches/touchbar-layers", isDirectory: true)
     static let quota = quotaDir.appendingPathComponent("quota.json")
+    static let sessions = quotaDir.appendingPathComponent("sessions", isDirectory: true)
     static var config: URL {
         if let p = ProcessInfo.processInfo.environment["TBL_CONFIG"] { return URL(fileURLWithPath: p) }
         return support.appendingPathComponent("profiles.json")

@@ -14,3 +14,5 @@
 "dry_done" = "Deneme çalıştırması, hiçbir şey değiştirilmedi";
 "removed" = "TouchBar Layers kaldırıldı";
 "claude_missing" = "Claude Code bulunamadı. Claude uygulamasını bir kez açıp yeniden deneyin.";
+"hooks_ok" = "Oturum durumu bağlandı: %s";
+"hooks_codex" = "Yalnızca Codex: Codex’te bir kez /hooks yazın ve yeni kancalara güvenin";

@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "Se folosește pentru a afișa vremea din locul în care te afli. Locația este rotunjită la aproximativ 11 km și trimisă doar serviciului meteo.";
+"NSAppleEventsUsageDescription" = "Se folosește pentru a afișa fila Terminal a sesiunii pe care o atingi.";

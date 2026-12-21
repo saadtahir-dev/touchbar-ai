@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude otwarty · sprawdzanie co minutę";
 "Claude closed · checking every 5 min" = "Claude zamknięty · sprawdzanie co 5 min";
 "Updating…" = "Aktualizowanie…";
+"Sessions" = "Sesje";
+"Waiting" = "Czeka";
+"Working" = "Pracuje";
+"Ready" = "Gotowe";
+"No open sessions" = "Brak otwartych sesji";

@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude เปิดอยู่ · ตรวจทุกนาที";
 "Claude closed · checking every 5 min" = "Claude ปิดอยู่ · ตรวจทุก 5 นาที";
 "Updating…" = "กำลังอัปเดต…";
+"Sessions" = "เซสชัน";
+"Waiting" = "รอคุณ";
+"Working" = "กำลังทำงาน";
+"Ready" = "พร้อม";
+"No open sessions" = "ไม่มีเซสชันที่เปิดอยู่";

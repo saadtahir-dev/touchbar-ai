@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude খোলা · প্রতি মিনিটে যাচাই";
 "Claude closed · checking every 5 min" = "Claude বন্ধ · প্রতি 5 মিনিটে যাচাই";
 "Updating…" = "আপডেট হচ্ছে…";
+"Sessions" = "সেশন";
+"Waiting" = "অপেক্ষায়";
+"Working" = "কাজ চলছে";
+"Ready" = "প্রস্তুত";
+"No open sessions" = "কোনো খোলা সেশন নেই";

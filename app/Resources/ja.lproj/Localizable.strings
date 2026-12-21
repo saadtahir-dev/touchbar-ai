@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude起動中 · 毎分チェック";
 "Claude closed · checking every 5 min" = "Claude終了 · 5分ごとにチェック";
 "Updating…" = "更新中…";
+"Sessions" = "セッション";
+"Waiting" = "待機中";
+"Working" = "作業中";
+"Ready" = "準備完了";
+"No open sessions" = "開いているセッションはありません";

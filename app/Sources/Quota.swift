@@ -176,6 +176,12 @@ struct Tool {
         Tool(id: "codex", name: "Codex", apps: ["/Applications/Codex.app", "/Applications/ChatGPT.app"]),
         Tool(id: "cursor", name: "Cursor", apps: ["/Applications/Cursor.app"]),
     ]
+
+    static func icon(_ id: String, app: String?) -> NSImage? {
+        app.map { NSWorkspace.shared.icon(forFile: URL(fileURLWithPath: $0).resolvingSymlinksInPath().path) }
+            ?? Bundle.main.image(forResource: id) // Codex without its app, only the command-line tool
+            ?? NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
+    }
 }
 
 // The AI layer: the tools that are available, one with its usage, or only icons with one usage opened.
@@ -231,9 +237,7 @@ final class ToolsView: NSStackView {
         for e in entries {
             let path = e.tool.apps.first { FileManager.default.fileExists(atPath: $0) }
             if e.image.image == nil || path != e.app {
-                e.image.image = path.map { NSWorkspace.shared.icon(forFile: URL(fileURLWithPath: $0).resolvingSymlinksInPath().path) }
-                    ?? Bundle.main.image(forResource: e.tool.id) // Codex without its app, only the command-line tool
-                    ?? NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
+                e.image.image = Tool.icon(e.tool.id, app: path)
             }
             e.app = path
         }

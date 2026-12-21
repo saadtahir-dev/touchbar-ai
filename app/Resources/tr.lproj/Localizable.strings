@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude açık · her dakika kontrol";
 "Claude closed · checking every 5 min" = "Claude kapalı · 5 dakikada bir kontrol";
 "Updating…" = "Güncelleniyor…";
+"Sessions" = "Oturumlar";
+"Waiting" = "Bekliyor";
+"Working" = "Çalışıyor";
+"Ready" = "Hazır";
+"No open sessions" = "Açık oturum yok";

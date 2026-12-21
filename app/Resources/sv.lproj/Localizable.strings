@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude öppen · kontroll varje minut";
 "Claude closed · checking every 5 min" = "Claude stängd · kontroll var 5:e min";
 "Updating…" = "Uppdaterar…";
+"Sessions" = "Sessioner";
+"Waiting" = "Väntar";
+"Working" = "Arbetar";
+"Ready" = "Klar";
+"No open sessions" = "Inga öppna sessioner";

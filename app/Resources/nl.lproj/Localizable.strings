@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude open · elke minuut controle";
 "Claude closed · checking every 5 min" = "Claude gesloten · controle elke 5 min";
 "Updating…" = "Bijwerken…";
+"Sessions" = "Sessies";
+"Waiting" = "Wacht";
+"Working" = "Bezig";
+"Ready" = "Klaar";
+"No open sessions" = "Geen open sessies";

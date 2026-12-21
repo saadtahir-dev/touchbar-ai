@@ -38,3 +38,8 @@
 "Claude open · checking every minute" = "Claude 已打开 · 每分钟检查";
 "Claude closed · checking every 5 min" = "Claude 已关闭 · 每 5 分钟检查";
 "Updating…" = "正在更新…";
+"Sessions" = "会话";
+"Waiting" = "等待中";
+"Working" = "进行中";
+"Ready" = "就绪";
+"No open sessions" = "没有打开的会话";
