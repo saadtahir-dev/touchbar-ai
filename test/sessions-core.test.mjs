@@ -48,10 +48,11 @@ test('hooks that arrive late do not undo newer ones', () => {
   assert.equal(at([['t2', asks], ['t1', claude('UserPromptSubmit')]]).state, 'waiting');
   const p1 = { prompt_id: 'p1' };
   assert.equal(at([['t1', { ...asks, ...p1 }], ['t2', claude('UserPromptSubmit', p1)]]).state, 'waiting'); // even when it was started later
-  assert.equal(at([['t1', claude('Stop', p1)], ['t2', claude('UserPromptSubmit', { prompt_id: 'p2' })]]).state, 'working');
+  assert.equal(at([['t0', claude('SessionStart')], ['t1', claude('Stop', p1)], ['t2', claude('UserPromptSubmit', { prompt_id: 'p2' })]]).state, 'working');
   assert.equal(at([['t1', claude('UserPromptSubmit')], ['t5', claude('Stop')], ['t3', claude('PostToolUse', bash('ls'))]]).state, 'ready');
-  assert.equal(at([['t5', claude('Stop')], ['t1', claude('UserPromptSubmit')]]).state, 'ready');
-  assert.equal(at([['t1', claude('Stop')], ['t3', claude('UserPromptSubmit')], ['t2', claude('PostToolUse', bash('ls'))]]).state, 'working');
+  assert.equal(at([['t0', claude('SessionStart')], ['t5', claude('Stop')], ['t1', claude('UserPromptSubmit')]]).state, 'ready');
+  assert.equal(at([['t1', claude('UserPromptSubmit')], ['t3', claude('SessionEnd')], ['t2', claude('Stop')]]), null);
+  assert.equal(at([['t0', claude('SessionStart')], ['t1', claude('Stop')], ['t3', claude('UserPromptSubmit')], ['t2', claude('PostToolUse', bash('ls'))]]).state, 'working');
 });
 
 test('only questions and the end of a session hold up the tool', () => {
