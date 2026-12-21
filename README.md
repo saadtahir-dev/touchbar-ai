@@ -24,8 +24,9 @@ _Pictures show sample data._
 - **Claude**: the 5‑hour and weekly limits of your whole account, including claude.ai and your other devices. Checked every minute while Claude Code or the Claude app is open, every 5 minutes otherwise.
 - **Codex**: the weekly limit, and the 5‑hour one on plans that have it.
 - **Cursor**: your plan's monthly usage, if you connect it.
+- **Open sessions** of Claude Code, Codex and Antigravity: which one works, which one waits for you, and one tap to get to it.
 - **A menu bar panel** with every limit, its reset time and a refresh button.
-- **Three Touch Bar layers**: AI limits, a status strip and an app dock. The stock Touch Bar stays as it is, and no macOS Touch Bar or Fn setting is changed.
+- **Four Touch Bar layers**: AI limits, open sessions, a status strip and an app dock. The stock Touch Bar stays as it is, and no macOS Touch Bar or Fn setting is changed.
 - **25 languages**, following your system.
 
 ## The menu bar panel
@@ -33,6 +34,7 @@ _Pictures show sample data._
 Click the AI icon in the menu bar. Click anywhere else to close it.
 
 - **One card per tool**, with percent **left**, a bar and the time each window resets. Tools you don't have are not shown.
+- **Sessions**: every open session with its project folder and state. Click one to go to its terminal.
 - **Refresh** at the top right. It spins and says "Updating…" until new numbers arrive.
 - **Settings** (gear): language, and connecting or disconnecting Cursor. The power button quits the app.
 - **Touch Bar layer**: open a layer, or turn it off. Only on Macs with a Touch Bar. An open layer hides while the panel is open and comes back when you close it.
@@ -43,7 +45,7 @@ A small **AI** button (an A with a bar) sits in the Control Strip next to bright
 
 ![The stock Touch Bar with the AI button in the Control Strip](docs/screens/normal.png)
 
-Tap it to open the AI layer, and again to go round AI → Status → Apps → AI. The **x** returns to the stock Touch Bar. The app always starts with the stock Touch Bar.
+Tap it to open the AI layer, and again to go round AI → Sessions → Status → Apps → AI. The **x** returns to the stock Touch Bar. The app always starts with the stock Touch Bar.
 
 ### AI
 
@@ -58,6 +60,24 @@ With two or more, you see their logos. Tap a logo to open its limits, tap it aga
 ![Cursor tapped: its monthly usage opens next to the logo](docs/screens/ai-cursor.png)
 
 Tap the limits to open the app, or long‑press them to refresh.
+
+### Sessions
+
+One pill for every Claude Code, Codex or Antigravity session open in a terminal, with the name of its project folder. The ones that wait for you come first:
+
+| State | Meaning |
+|---|---|
+| 🟠 Waiting | it asks for a permission or has a question |
+| 🔵 Working | it is busy with your last message |
+| 🟢 Ready | it has finished, or you have not asked anything yet |
+
+Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macOS asks once whether TouchBar Layers may control Terminal. Other terminal apps only come to the front.
+
+Three things to know:
+
+- **Codex** runs new hooks only after you trust them: type `/hooks` in Codex once.
+- **Antigravity** does not report that it waits for a permission, so its sessions show only Working or Ready. After you cancel one of its permission prompts, it stays on Working until your next message.
+- Sessions that were open before the installation appear with their next message. Codex and Antigravity may need a restart first. Sessions in desktop apps are not shown.
 
 ### Status
 
@@ -139,13 +159,13 @@ Running `install.sh` again updates everything in place. It keeps a `profiles.jso
 ./scripts/uninstall.sh             # remove everything
 ```
 
-Rollback removes the background agents, the app, its settings, cache and logs, the Claude Code status line hook and the `claude` shim. It does not touch Cursor's command-line tool, Node.js, your Claude Code sign‑in, or the location permission (System Settings → Privacy & Security → Location Services).
+Rollback removes the background agents, the app, its settings, cache and logs, the Claude Code status line hook, the session hooks and the `claude` shim. It does not touch Cursor's command-line tool, Node.js, your Claude Code sign‑in, or the location permission (System Settings → Privacy & Security → Location Services).
 
 ## How it works
 
 ```
    Control Strip "AI" button, menu bar panel, x on the panel
-     normal → [ 🤖 AI → 📊 Status → 📅 Apps → 🤖 AI … ] → x → normal  (drawn by TouchBarLayers.app)
+     normal → [ 🤖 AI → 💬 Sessions → 📊 Status → 📅 Apps → 🤖 AI … ] → x → normal  (drawn by TouchBarLayers.app)
 
    ai-quota.mjs (Node, every 1–5 min) ──► ~/Library/Caches/touchbar-layers/*.json ──► TouchBarLayers.app (Swift)
      • Codex: codex app-server                    ▲                                  draws the layer with the
@@ -161,6 +181,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
 - **Codex.** `ai-quota.mjs` talks to the local `codex app-server` over JSON‑RPC (`account/rateLimits/read`). The account id in the response is discarded.
 - **Claude.** Every 5 minutes, or every minute while Claude Code or the Claude app is open, `ai-quota.mjs` runs `claude -p /usage`, which reports the whole account, including claude.ai and your other devices, and uses no tokens. It starts Claude Code without a window and exits; if its text cannot be read, the last known numbers stay. Between these checks, Claude Code passes `rate_limits` (5‑hour and 7‑day, percent used and reset time) to its status line command. The status line script saves **only** those numbers, so they update at once while you use Claude Code. TouchBar Layers reads and stores no sign-in tokens.
 - **Cursor.** Only after **Connect Cursor…**: every 20 minutes `cursor-usage.py` starts Cursor's own command-line tool in an empty folder, opens its `/usage` screen and reads the percentage and the reset date. It sends no prompt and reads no token, and the tool is blocked from Documents, Desktop, Downloads, iCloud Drive and your AI skills meanwhile; the tool keeps its own sign‑in. **Disconnect Cursor** stops it. If a new version of the tool changes that screen, the limits turn grey instead of showing wrong numbers.
+- **Sessions.** The installer adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.gemini/config/hooks.json`, for the tools you use, next to any hooks you already have. When a session starts, gets a message, asks for a permission, finishes a tool or ends, the tool runs `session-hook.mjs`, which writes the session's folder, state and terminal to `~/Library/Caches/touchbar-layers/sessions`. The hooks only watch: they never allow, block or change anything.
 - **Status data.** Crypto prices from Coinbase, exchange rates from open.er-api.com, weather from Open‑Meteo. All free, no API keys. Only the pairs that appear as tiles in your layout are requested.
 - **No flicker.** Tiles update in place; during a refresh the previous values stay until new ones arrive.
 
@@ -168,7 +189,7 @@ Rollback removes the background agents, the app, its settings, cache and logs, t
 
 Your own copies live in `~/Library/Application Support/touchbar-layers/`. Updates never overwrite a file you have changed; an unchanged `profiles.json` follows the new default (`install.sh --reset-profiles` restores the defaults). After editing, close the layer and open it again from normal to apply; new market tiles get their first value within five minutes.
 
-**`profiles.json`** lists the layers and the tiles on each. Tile types: `tools` (the whole AI layer), `quota`, `appIcon`, `value`, `clock`, `vpn`, `disk`, `battery`, `weatherIcon`, `flexibleSpace`, `text`. Every tile can have `onTap` and `onLongPress` actions (`launchApp`, `openURL`, `refreshQuota`, `switchProfile`).
+**`profiles.json`** lists the layers and the tiles on each. Tile types: `tools` (the whole AI layer), `sessions` (the whole Sessions layer), `quota`, `appIcon`, `value`, `clock`, `vpn`, `disk`, `battery`, `weatherIcon`, `flexibleSpace`, `text`. Every tile can have `onTap` and `onLongPress` actions (`launchApp`, `openURL`, `refreshQuota`, `switchProfile`).
 
 Rates and prices are `value` tiles. Put any pair in `source`:
 
@@ -194,12 +215,12 @@ Rates and prices are `value` tiles. Put any pair in `source`:
 - **Only official endpoints and local CLIs** for Codex, Claude and Cursor.
 - **Weather needs a location.** With automatic location on (off by default), your coordinates rounded to 0.1° are sent to Open‑Meteo; with it off, the coordinates of the city in `settings.json` are sent. Remove the weather tiles to send none. Market data requests (Coinbase, open.er-api.com) contain no personal data.
 - **An existing Claude Code status line is left alone.** The installer does not replace it. Claude's limits then come only from `/usage`.
-- Caches are written with mode `0600` and contain only percentages, reset times and public prices.
+- Caches are written with mode `0600` and contain only percentages, reset times, public prices and, for open sessions, the project folder, state and terminal. Your prompts, commands and the answers are never saved.
 
 ## Caveats
 
 - **Private API.** The Touch Bar layers use Apple's private `DFRFoundation` framework (the same approach as MTMR and Pock). It may break in a future macOS release; the menu bar panel does not depend on it. No SIP changes, no code injection.
-- **Ad‑hoc signing.** The app is built locally and signed ad hoc. After a rebuild macOS may ask for the location permission again.
+- **Ad‑hoc signing.** The app is built locally and signed ad hoc. After a rebuild macOS may ask again for the location permission and for the permission to control Terminal.
 - Code comments are partly in Russian. The interface translations have not been reviewed by native speakers; corrections are welcome in `app/Resources/<language>.lproj`.
 
 ## Development
@@ -216,7 +237,7 @@ Project layout:
 app/Sources/        Swift app: menu bar panel, private Touch Bar wrapper, layers, tiles
 ai-quota.mjs        collector daemon (Codex, Claude, market data, weather)
 lib/                pure functions, covered by tests
-scripts/            install, uninstall, restore of old Touch Bar settings, Claude Code status line
+scripts/            install, uninstall, restore of old Touch Bar settings, Claude Code status line, session hooks
 config/             default profiles and settings
 ```
 
