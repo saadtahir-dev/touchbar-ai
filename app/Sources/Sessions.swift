@@ -118,7 +118,7 @@ final class SessionsView: NSScrollView {
         pills.translatesAutoresizingMaskIntoConstraints = false
         documentView = pills
         let fit = widthAnchor.constraint(equalTo: pills.widthAnchor)
-        fit.priority = .defaultHigh
+        fit.priority = .defaultLow // below the pills' own size: a full row scrolls, it does not squeeze the names away
         NSLayoutConstraint.activate([
             fit,
             widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxWidth),
