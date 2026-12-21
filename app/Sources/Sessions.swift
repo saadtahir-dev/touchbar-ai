@@ -14,6 +14,13 @@ struct Session: Decodable, Identifiable, Equatable {
             case .ready: tr("Ready")
             }
         }
+        var symbol: String {
+            switch self {
+            case .waiting: "exclamationmark.circle.fill"
+            case .working: "arrow.triangle.2.circlepath"
+            case .ready: "checkmark.circle.fill"
+            }
+        }
         var color: NSColor {
             switch self {
             case .waiting: .systemRed
@@ -111,11 +118,22 @@ struct Session: Decodable, Identifiable, Equatable {
         """
 }
 
+// State icons on the pills, for people who cannot tell the colors apart. Follows the macOS setting
+// "Differentiate without color" until it is picked in the panel.
+enum StateIcons {
+    private static let key = "stateIcons"
+    static var on: Bool {
+        get { UserDefaults.standard.object(forKey: key) as? Bool ?? NSWorkspace.shared.accessibilityDisplayShouldDifferentiateWithoutColor }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+}
+
 // The Sessions layer: one pill per session, waiting ones first. Scrolls sideways when they do not fit.
 final class SessionsView: NSScrollView {
     static let maxWidth: CGFloat = 560
     private let pills = NSStackView()
     private var shown: [Session]?
+    private var icons = false
 
     init() {
         super.init(frame: .zero)
@@ -137,8 +155,9 @@ final class SessionsView: NSScrollView {
     required init?(coder: NSCoder) { fatalError() }
 
     func update(_ sessions: [Session]) {
-        guard sessions != shown else { return }
+        guard sessions != shown || icons != StateIcons.on else { return }
         shown = sessions
+        icons = StateIcons.on
         pills.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if sessions.isEmpty {
             let none = NSTextField(labelWithString: tr("No open sessions"))
@@ -146,10 +165,10 @@ final class SessionsView: NSScrollView {
             none.textColor = .systemGray
             pills.addArrangedSubview(none)
         }
-        for s in sessions { pills.addArrangedSubview(Self.pill(s)) }
+        for s in sessions { pills.addArrangedSubview(Self.pill(s, stateIcon: icons)) }
     }
 
-    private static func pill(_ s: Session) -> NSView {
+    private static func pill(_ s: Session, stateIcon: Bool) -> NSView {
         let icon = NSImageView()
         icon.image = s.icon
         icon.contentTintColor = .white
@@ -163,6 +182,13 @@ final class SessionsView: NSScrollView {
         title.widthAnchor.constraint(lessThanOrEqualToConstant: 120).isActive = true
         let row = NSStackView(views: [icon, title])
         row.spacing = 6
+        if stateIcon {
+            let state = NSImageView()
+            state.image = NSImage(systemSymbolName: s.state.symbol, accessibilityDescription: nil)
+            state.symbolConfiguration = .init(pointSize: 15, weight: .semibold)
+            state.contentTintColor = .white
+            row.addArrangedSubview(state)
+        }
         let pill = TapView(content: row, run: s.open, runLong: nil)
         pill.wantsLayer = true
         pill.layer?.cornerRadius = 6

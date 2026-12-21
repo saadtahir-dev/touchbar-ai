@@ -71,7 +71,9 @@ One pill for every Claude Code, Codex, Antigravity or Cursor session open in a t
 | orange | Working | it is busy with your last message |
 | green | Ready | it has finished, or you have not asked anything yet |
 
-The menu bar panel shows the state in words. Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macOS asks once whether TouchBar Layers may control Terminal. Other terminal apps only come to the front.
+The menu bar panel shows the state in words. If the colors are hard to tell apart, turn on **Show state icons** under Settings (the gear) in that panel: each pill then also has an exclamation mark, arrows or a check mark. The icons are on from the start if **Differentiate without color** is on in macOS (System Settings → Accessibility → Display).
+
+Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macOS asks once whether TouchBar Layers may control Terminal. Other terminal apps only come to the front.
 
 Three things to know:
 

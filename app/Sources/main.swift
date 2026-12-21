@@ -101,6 +101,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         ws.addObserver(self, selector: #selector(reapply), name: NSWorkspace.screensDidWakeNotification, object: nil)
         ws.addObserver(self, selector: #selector(reapply), name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
 
+        ws.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.refreshSessions() }
+
         // Время, VPN, батарея — раз в 5 с.
         fastTick = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.refreshLocal() }
         if LocationTracker.enabledInSettings() { location = LocationTracker(); location?.start() }
@@ -292,7 +294,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
 
     func refreshSessions() {
         let sessions = Session.load()
-        MainActor.assumeIsolated { panel.sessions = sessions }
+        MainActor.assumeIsolated { panel.sessions = sessions; panel.stateIcons = StateIcons.on }
         sessionsViews.forEach { $0.update(sessions) }
     }
 
@@ -346,6 +348,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         MainActor.assumeIsolated {
             panel.pickLayer = { [weak self] id in self?.select(id) }
             panel.pickLanguage = { [weak self] code in self?.pickLanguage(code) }
+            panel.pickStateIcons = { [weak self] on in StateIcons.on = on; self?.refreshSessions() }
             panel.openSession = { [weak self] s in self?.popover.performClose(nil); s.open() }
             panel.connectCursor = { [weak self] in self?.popover.performClose(nil); self?.toggleCursor() }
             popover.behavior = .transient

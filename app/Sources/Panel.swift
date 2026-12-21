@@ -17,12 +17,14 @@ final class PanelModel {
     var cursorInstalled = Cursor.installed
     var cursorConnected = Cursor.connected
     var language = Language.picked
+    var stateIcons = StateIcons.on
     var refreshing = false
     let touchBar: Bool
 
     @ObservationIgnored var pickLayer: (String?) -> Void = { _ in }
     @ObservationIgnored var pickLanguage: (String?) -> Void = { _ in }
     @ObservationIgnored var connectCursor: () -> Void = {}
+    @ObservationIgnored var pickStateIcons: (Bool) -> Void = { _ in }
     @ObservationIgnored var openSession: (Session) -> Void = { _ in }
     @ObservationIgnored private var refreshTimeout: Task<Void, Never>?
     @ObservationIgnored private var refreshStarted = Date.distantFuture
@@ -36,6 +38,7 @@ final class PanelModel {
         cursorInstalled = Cursor.installed
         cursorConnected = Cursor.connected
         language = Language.picked
+        stateIcons = StateIcons.on
         Task {
             let open = await Task.detached { ClaudeProcess.isOpen() }.value
             self.claudeOpen = open
@@ -168,6 +171,9 @@ struct LimitsPanel: View {
                         set: { _ in model.pickLanguage(code) }
                     ))
                 }
+            }
+            if model.touchBar {
+                Toggle(tr("Show state icons"), isOn: Binding(get: { model.stateIcons }, set: { model.pickStateIcons($0) }))
             }
             if model.cursorInstalled {
                 Button(tr(model.cursorConnected ? "Disconnect Cursor" : "Connect Cursor…")) { model.connectCursor() }
