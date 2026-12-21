@@ -67,8 +67,8 @@ One pill for every Claude Code, Codex, Antigravity or Cursor session open in a t
 
 | Touch Bar | State | Meaning |
 |---|---|---|
-| orange exclamation mark | Waiting | it asks for a permission or has a question |
-| blue arrows | Working | it is busy with your last message |
+| red exclamation mark | Waiting | it asks for a permission or has a question |
+| orange arrows | Working | it is busy with your last message |
 | green check mark | Ready | it has finished, or you have not asked anything yet |
 
 The menu bar panel shows the state in words. Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macOS asks once whether TouchBar Layers may control Terminal. Other terminal apps only come to the front.

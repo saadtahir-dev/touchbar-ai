@@ -23,8 +23,8 @@ struct Session: Decodable, Identifiable, Equatable {
         }
         var color: NSColor {
             switch self {
-            case .waiting: .systemOrange
-            case .working: .systemBlue
+            case .waiting: .systemRed
+            case .working: .systemOrange
             case .ready: .systemGreen
             }
         }
@@ -169,7 +169,7 @@ final class SessionsView: NSScrollView {
         let pill = TapView(content: row, run: s.open, runLong: nil)
         pill.wantsLayer = true
         pill.layer?.cornerRadius = 6
-        pill.layer?.backgroundColor = (s.state == .waiting ? NSColor.systemOrange.withAlphaComponent(0.25) : NSColor(white: 1, alpha: 0.14)).cgColor
+        pill.layer?.backgroundColor = (s.state == .waiting ? NSColor.systemRed.withAlphaComponent(0.3) : NSColor(white: 1, alpha: 0.14)).cgColor
         pill.setAccessibilityElement(true)
         pill.setAccessibilityRole(.button)
         pill.setAccessibilityLabel(s.spoken)
