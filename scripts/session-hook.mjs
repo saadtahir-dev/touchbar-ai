@@ -37,12 +37,12 @@ function askApp(ask) {
   });
 }
 
-async function save(event, where) {
+async function save(event, where, at) {
   await fs.mkdir(DIR, { recursive: true, mode: 0o700 });
   const file = path.join(DIR, `${event.tool}-${event.id}.json`);
   await locked(file, async () => {
     const prev = await fs.readFile(file, 'utf8').then(JSON.parse).catch(() => null);
-    const next = nextSession(prev, event, where, new Date().toISOString());
+    const next = nextSession(prev, event, where, at.toISOString());
     if (!next) { await fs.rm(file, { force: true }); return; }
     const tmp = `${file}.${process.pid}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(next), { mode: 0o600 });
@@ -59,11 +59,11 @@ async function main() {
   if (!event) return;
   const where = locate(execFileSync('/bin/ps', ['-Ao', 'pid=,ppid=,tty=,comm='], { encoding: 'utf8', maxBuffer: 1 << 24 }), process.ppid, event.tool);
   if (!where && event.kind !== 'end') return;
-  await save(event, where);
+  await save(event, where, new Date(performance.timeOrigin)); // when this hook was started, not when it got its turn
   const ask = askFor(event, input);
   const output = ask && decisionFor(await askApp(ask), ask, input);
   if (!output) return;
-  await save({ ...event, kind: 'answered' }, where).catch(() => {}); // the tool itself reports only when the command has finished
+  await save({ ...event, kind: 'answered' }, where, new Date()).catch(() => {}); // the tool itself reports only when the command has finished
   process.stdout.write(JSON.stringify(output));
 }
 

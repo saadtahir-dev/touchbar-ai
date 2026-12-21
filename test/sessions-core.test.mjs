@@ -42,6 +42,25 @@ test('a session keeps the folder it was started in', () => {
   assert.equal(run('claude', [claude('SessionStart'), claude('Stop', { cwd: '/p/app/sub' })]).cwd, '/p/app');
 });
 
+test('hooks that arrive late do not undo newer ones', () => {
+  const at = (steps) => steps.reduce((prev, [t, e]) => nextSession(prev, parseEvent('claude', e), where, t), null);
+  const asks = claude('PermissionRequest', bash('ls'));
+  assert.equal(at([['t2', asks], ['t1', claude('UserPromptSubmit')]]).state, 'waiting');
+  const p1 = { prompt_id: 'p1' };
+  assert.equal(at([['t1', { ...asks, ...p1 }], ['t2', claude('UserPromptSubmit', p1)]]).state, 'waiting'); // even when it was started later
+  assert.equal(at([['t1', claude('Stop', p1)], ['t2', claude('UserPromptSubmit', { prompt_id: 'p2' })]]).state, 'working');
+  assert.equal(at([['t1', claude('UserPromptSubmit')], ['t5', claude('Stop')], ['t3', claude('PostToolUse', bash('ls'))]]).state, 'ready');
+  assert.equal(at([['t5', claude('Stop')], ['t1', claude('UserPromptSubmit')]]).state, 'ready');
+  assert.equal(at([['t1', claude('Stop')], ['t3', claude('UserPromptSubmit')], ['t2', claude('PostToolUse', bash('ls'))]]).state, 'working');
+});
+
+test('only questions and the end of a session hold up the tool', () => {
+  for (const tool of ['claude', 'codex']) {
+    const { hooks } = addHooks(tool, {}, 'x session-hook.mjs"');
+    assert.deepEqual(Object.keys(hooks).filter((e) => !hooks[e][0].hooks[0].async), ['PermissionRequest', 'SessionEnd']);
+  }
+});
+
 test('since moves only when the state changes', () => {
   const s = run('claude', [claude('UserPromptSubmit'), claude('PostToolUse', bash('a')), claude('PostToolUse', bash('b'))]);
   assert.equal(s.since, 't0');
