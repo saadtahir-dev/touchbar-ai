@@ -55,6 +55,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     var active: String?   // nil = the stock Touch Bar, no layer open
     var bar: NSTouchBar?
     var visibilityObservation: NSKeyValueObservation?
+    var openedInFront = false
     var trayItem: NSCustomTouchBarItem?
     var statusItem: NSStatusItem?
     // TBL_NO_TOUCHBAR=1 tries the panel-only mode on a Mac that has a Touch Bar.
@@ -190,6 +191,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
                 self.select(nil)
             }
         }
+        openedInFront = NSApp.isActive
         PrivateTB.present(b, placement: placement, trayId: App.trayId)
     }
 
@@ -373,6 +375,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
 
     func popoverDidClose(_ notification: Notification) {
         if let m = outsideClicks { NSEvent.removeMonitor(m); outsideClicks = nil }
+        // macOS leaves out the close box of a layer that was opened while the panel had the focus, so open it again.
+        if openedInFront, bar != nil { closePanel(); apply() }
     }
 
     // The panel's Touch Bar section follows the open layer.
