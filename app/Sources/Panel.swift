@@ -215,12 +215,16 @@ struct LimitsPanel: View {
     private var layerSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(tr("Touch Bar layer")).font(.system(size: 15, weight: .semibold))
-            HStack(spacing: 2) {
+            SegmentRow {
                 ForEach(model.layers) { layer in
                     let on = layer.id == model.active
                     Button { model.pickLayer(layer.id) } label: {
                         Text(layer.name)
-                            .font(.system(size: 12, weight: on ? .semibold : .regular))
+                            .font(.system(size: 12, weight: .semibold)).hidden() // the bold width for all, so nothing moves when another one is picked
+                            .overlay { Text(layer.name).font(.system(size: 12, weight: on ? .semibold : .regular)) }
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 6)
                             .frame(maxWidth: .infinity, minHeight: 28)
                             .contentShape(Capsule())
                     }
@@ -240,6 +244,27 @@ struct LimitsPanel: View {
 
     static func age(_ t: TimeInterval) -> String {
         t < 60 ? "\(max(0, Int(t)))s" : QuotaLogic.duration(t)
+    }
+}
+
+// Buttons as wide as their words, with the free space shared equally. In equal widths a long word would touch the edges.
+struct SegmentRow: Layout {
+    private let spacing: CGFloat = 2
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        return CGSize(width: proposal.width ?? sizes.map(\.width).reduce(0, +), height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let sum = ideal.reduce(0, +), room = bounds.width - spacing * CGFloat(subviews.count - 1)
+        var x = bounds.minX
+        for (view, own) in zip(subviews, ideal) {
+            let width = sum > room ? own * room / sum : own + (room - sum) / CGFloat(subviews.count)
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
     }
 }
 
