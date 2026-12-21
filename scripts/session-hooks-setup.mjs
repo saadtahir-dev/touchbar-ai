@@ -2,7 +2,9 @@
 // Adds or removes our session hooks in the settings of Claude Code, Codex, Antigravity and Cursor.
 //   node session-hooks-setup.mjs add [node]   only for tools that are already used on this Mac; [node] runs the hooks:
 //                                             process.execPath would be a Homebrew version folder, gone after an upgrade
+//   node session-hooks-setup.mjs refresh [node]   add, but only when the user has connected sessions; for updates
 //   node session-hooks-setup.mjs remove
+// The user connects sessions in the menu bar panel; the marker file tells the app and the installer.
 // Prints the names of the tools it changed. Exit code 1: a settings file could not be read or written, it was left as it was.
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
@@ -20,8 +22,13 @@ const TOOLS = [
 ];
 const command = `"${process.argv[3] || process.execPath}" "${path.join(path.dirname(fileURLToPath(import.meta.url)), 'session-hook.mjs')}"`;
 
-const mode = process.argv[2];
-if (mode !== 'add' && mode !== 'remove') { console.error('usage: session-hooks-setup.mjs add [node] | remove'); process.exit(2); }
+const marker = path.join(home, 'Library/Application Support/touchbar-layers/sessions-connected');
+let mode = process.argv[2];
+if (!['add', 'refresh', 'remove'].includes(mode)) { console.error('usage: session-hooks-setup.mjs add|refresh [node] | remove'); process.exit(2); }
+if (mode === 'refresh') {
+  if (!(await fs.stat(marker).catch(() => null))) process.exit(0);
+  mode = 'add';
+}
 
 const changed = [];
 for (const t of TOOLS) {
@@ -48,5 +55,11 @@ for (const t of TOOLS) {
     console.error(`${t.file}: ${e.message}`);
     process.exitCode = 1;
   }
+}
+if (mode === 'add') {
+  await fs.mkdir(path.dirname(marker), { recursive: true });
+  await fs.writeFile(marker, '');
+} else {
+  await fs.rm(marker, { force: true });
 }
 if (changed.length) console.log(changed.join(', '));

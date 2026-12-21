@@ -50,3 +50,9 @@
 "Always allow" = "常に許可";
 "All file edits in this session" = "このセッションでのすべてのファイル編集";
 "Open Terminal" = "ターミナルを開く";
+"Connect" = "接続";
+"Connect sessions" = "セッションを接続";
+"Disconnect sessions" = "セッションの接続を解除";
+"See which AI sessions wait for you" = "どのAIセッションが待っているかを確認";
+"Some settings could not be changed. They were left as they were." = "一部の設定を変更できませんでした。元のままです。";
+"Sessions consent" = "TouchBar Layersは、お使いのツールに合わせてClaude Code、Codex、Antigravity、Cursorの設定にフックを追加します。フックは各セッションのフォルダと状態を知らせます。Touch Bar搭載のMacでは、Claude CodeとCodexのコマンドをその場で許可または拒否することもできます。プロンプトやコマンドは保存されません。Codexでは一度 /hooks と入力し、新しいフックを信頼してください。設定からいつでも接続を解除できます。";

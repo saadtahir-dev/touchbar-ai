@@ -50,3 +50,9 @@
 "Always allow" = "Tillåt alltid";
 "All file edits in this session" = "Alla filändringar i den här sessionen";
 "Open Terminal" = "Öppna Terminal";
+"Connect" = "Anslut";
+"Connect sessions" = "Anslut sessioner";
+"Disconnect sessions" = "Koppla från sessioner";
+"See which AI sessions wait for you" = "Se vilka AI-sessioner som väntar på dig";
+"Some settings could not be changed. They were left as they were." = "Vissa inställningar kunde inte ändras. De är oförändrade.";
+"Sessions consent" = "TouchBar Layers lägger till hookar i inställningarna för Claude Code, Codex, Antigravity och Cursor, för de verktyg du använder. De rapporterar mapp och status för varje session. På en Mac med Touch Bar kan du också tillåta eller neka kommandon från Claude Code och Codex där. Dina meddelanden och kommandon sparas inte. Skriv /hooks en gång i Codex och lita på de nya hookarna. Du kan koppla från när som helst i inställningarna.";

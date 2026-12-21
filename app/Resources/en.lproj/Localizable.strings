@@ -50,3 +50,9 @@
 "Always allow" = "Always allow";
 "All file edits in this session" = "All file edits in this session";
 "Open Terminal" = "Open Terminal";
+"Connect" = "Connect";
+"Connect sessions" = "Connect sessions";
+"Disconnect sessions" = "Disconnect sessions";
+"See which AI sessions wait for you" = "See which AI sessions wait for you";
+"Some settings could not be changed. They were left as they were." = "Some settings could not be changed. They were left as they were.";
+"Sessions consent" = "TouchBar Layers adds hooks to the settings of Claude Code, Codex, Antigravity and Cursor, for the tools you use. They report the folder and state of each session. On a Mac with a Touch Bar you can also allow or deny commands of Claude Code and Codex there. Your prompts and commands are not saved. In Codex, type /hooks once and trust the new hooks. You can disconnect at any time in Settings.";

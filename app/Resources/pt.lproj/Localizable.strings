@@ -50,3 +50,9 @@
 "Always allow" = "Permitir sempre";
 "All file edits in this session" = "Todas as edições de arquivos nesta sessão";
 "Open Terminal" = "Abrir Terminal";
+"Connect" = "Conectar";
+"Connect sessions" = "Conectar sessões";
+"Disconnect sessions" = "Desconectar sessões";
+"See which AI sessions wait for you" = "Veja quais sessões de IA esperam por você";
+"Some settings could not be changed. They were left as they were." = "Não foi possível alterar alguns ajustes. Eles ficaram como estavam.";
+"Sessions consent" = "O TouchBar Layers adiciona hooks aos ajustes do Claude Code, Codex, Antigravity e Cursor, para as ferramentas que você usa. Eles informam a pasta e o estado de cada sessão. Em um Mac com Touch Bar, você também pode permitir ou negar ali os comandos do Claude Code e do Codex. Seus prompts e comandos não são salvos. No Codex, digite /hooks uma vez e confie nos novos hooks. Você pode desconectar quando quiser nos ajustes.";

@@ -16,6 +16,8 @@ final class PanelModel {
     var active: String?
     var cursorInstalled = Cursor.installed
     var cursorConnected = Cursor.connected
+    var sessionsConnected = SessionHooks.connected
+    let sessionsAvailable = SessionHooks.available
     var language = Language.picked
     var stateIcons = StateIcons.on
     var refreshing = false
@@ -24,6 +26,7 @@ final class PanelModel {
     @ObservationIgnored var pickLayer: (String?) -> Void = { _ in }
     @ObservationIgnored var pickLanguage: (String?) -> Void = { _ in }
     @ObservationIgnored var connectCursor: () -> Void = {}
+    @ObservationIgnored var connectSessions: () -> Void = {}
     @ObservationIgnored var pickStateIcons: (Bool) -> Void = { _ in }
     @ObservationIgnored var openSession: (Session) -> Void = { _ in }
     @ObservationIgnored private var refreshTimeout: Task<Void, Never>?
@@ -37,6 +40,7 @@ final class PanelModel {
         now = Date()
         cursorInstalled = Cursor.installed
         cursorConnected = Cursor.connected
+        sessionsConnected = SessionHooks.connected
         language = Language.picked
         stateIcons = StateIcons.on
         Task {
@@ -128,7 +132,12 @@ struct LimitsPanel: View {
             ForEach(shown, id: \.id) { item in
                 ProviderCard(name: Self.names[item.id] ?? item.id, provider: item.provider, now: model.now)
             }
-            if model.cursorInstalled && !model.cursorConnected { connectCursor }
+            if model.cursorInstalled && !model.cursorConnected {
+                ConnectCard(title: "Cursor", text: tr("Show your Cursor plan usage too"), button: tr("Connect Cursor…").replacingOccurrences(of: "…", with: ""), action: model.connectCursor)
+            }
+            if model.sessionsAvailable && !model.sessionsConnected {
+                ConnectCard(title: tr("Sessions"), text: tr("See which AI sessions wait for you"), button: tr("Connect"), action: model.connectSessions)
+            }
             if !model.sessions.isEmpty { sessionSection.padding(.top, 10) }
             if model.touchBar && !model.layers.isEmpty { layerSection.padding(.top, 10) }
             Divider()
@@ -172,7 +181,10 @@ struct LimitsPanel: View {
                     ))
                 }
             }
-            if model.touchBar {
+            if model.sessionsAvailable {
+                Button(tr(model.sessionsConnected ? "Disconnect sessions" : "Connect sessions") + (model.sessionsConnected ? "" : "…")) { model.connectSessions() }
+            }
+            if model.touchBar && model.sessionsConnected {
                 Toggle(tr("Show state icons"), isOn: Binding(get: { model.stateIcons }, set: { model.pickStateIcons($0) }))
             }
             if model.cursorInstalled {
@@ -186,21 +198,6 @@ struct LimitsPanel: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel(tr("Settings"))
-    }
-
-    private var connectCursor: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Cursor").font(.system(size: 15, weight: .semibold))
-                Text(tr("Show your Cursor plan usage too")).font(.system(size: 11)).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(tr("Connect Cursor…").replacingOccurrences(of: "…", with: "")) { model.connectCursor() }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-        }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 
     private var sessionSection: some View {
@@ -244,6 +241,28 @@ struct LimitsPanel: View {
 
     static func age(_ t: TimeInterval) -> String {
         t < 60 ? "\(max(0, Int(t)))s" : QuotaLogic.duration(t)
+    }
+}
+
+struct ConnectCard: View {
+    let title: String
+    let text: String
+    let button: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 15, weight: .semibold))
+                Text(text).font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(button, action: action)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 }
 

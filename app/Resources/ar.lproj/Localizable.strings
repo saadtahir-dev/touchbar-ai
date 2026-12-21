@@ -50,3 +50,9 @@
 "Always allow" = "السماح دائمًا";
 "All file edits in this session" = "كل تعديلات الملفات في هذه الجلسة";
 "Open Terminal" = "فتح Terminal";
+"Connect" = "توصيل";
+"Connect sessions" = "توصيل الجلسات";
+"Disconnect sessions" = "فصل الجلسات";
+"See which AI sessions wait for you" = "اعرف أي جلسات الذكاء الاصطناعي بانتظارك";
+"Some settings could not be changed. They were left as they were." = "تعذّر تغيير بعض الإعدادات، وبقيت كما هي.";
+"Sessions consent" = "يضيف TouchBar Layers خطافات إلى إعدادات Claude Code وCodex وAntigravity وCursor للأدوات التي تستخدمها. وهي تبلّغ عن مجلد كل جلسة وحالتها. على جهاز Mac مزوّد بـ Touch Bar يمكنك أيضًا السماح بأوامر Claude Code وCodex أو رفضها من هناك. لا تُحفظ طلباتك ولا أوامرك. في Codex اكتب ‎/hooks مرة واحدة ووافق على الخطافات الجديدة. يمكنك الفصل في أي وقت من الإعدادات.";

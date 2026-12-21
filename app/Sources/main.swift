@@ -120,7 +120,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     func loadConfig() {
         do {
             config = try JSONDecoder().decode(Config.self, from: Data(contentsOf: Paths.config))
-            config = Config(profiles: config.profiles.filter { $0.native != true })
+            // The Sessions layer would stay empty until sessions are connected.
+            config = Config(profiles: config.profiles.filter { $0.native != true && (SessionHooks.connected || !$0.showsSessions) })
         } catch {
             log("config load failed: \(error.localizedDescription); no layers")
             config = Config(profiles: [])
@@ -161,7 +162,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         quotaViews = []; toolsViews = []; sessionsViews = []; valueViews = []; clockViews = []; vpnViews = []; batteryViews = []; diskViews = []; weatherIcons = []
     }
 
-    var sessionsLayerIsOpen: Bool { profile(active)?.items?.contains { $0.type == "sessions" } == true }
+    var sessionsLayerIsOpen: Bool { profile(active)?.showsSessions == true }
 
     func apply() {
         updatePanel()
@@ -358,6 +359,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         MainActor.assumeIsolated {
             panel.pickLayer = { [weak self] id in self?.select(id) }
             panel.pickLanguage = { [weak self] code in self?.pickLanguage(code) }
+            panel.connectSessions = { [weak self] in self?.popover.performClose(nil); self?.toggleSessions() }
             panel.pickStateIcons = { [weak self] on in StateIcons.on = on; self?.refreshSessions() }
             panel.openSession = { [weak self] s in self?.popover.performClose(nil); s.open() }
             panel.connectCursor = { [weak self] in self?.popover.performClose(nil); self?.toggleCursor() }
@@ -408,6 +410,18 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     @objc func toggleCursor() {
         if Cursor.connected { Cursor.disconnect() } else { MainActor.assumeIsolated { cursorWizard.show() } }
         updatePanel()
+    }
+
+    func toggleSessions() {
+        let on = !SessionHooks.connected
+        guard !on || MainActor.assumeIsolated({ SessionHooks.ask() }) else { return }
+        SessionHooks.set(on) { [weak self] in
+            guard let self else { return }
+            if self.sessionsLayerIsOpen { self.select(nil) } // it is about to disappear
+            self.loadConfig()
+            self.refreshSessions()
+            self.updatePanel()
+        }
     }
 
     func applicationWillTerminate(_ n: Notification) {
