@@ -14,18 +14,19 @@ struct Session: Decodable, Identifiable, Equatable {
             case .ready: tr("Ready")
             }
         }
-        var symbol: String {
-            switch self {
-            case .waiting: "exclamationmark.circle.fill"
-            case .working: "arrow.triangle.2.circlepath"
-            case .ready: "checkmark.circle.fill"
-            }
-        }
         var color: NSColor {
             switch self {
             case .waiting: .systemRed
             case .working: .systemOrange
             case .ready: .systemGreen
+            }
+        }
+        // The pill's background on the Touch Bar: dark enough for white text.
+        var fill: NSColor {
+            switch self {
+            case .waiting: NSColor(srgbRed: 0.80, green: 0.10, blue: 0.12, alpha: 1)
+            case .working: NSColor(srgbRed: 0.70, green: 0.36, blue: 0.00, alpha: 1)
+            case .ready: NSColor(srgbRed: 0.08, green: 0.48, blue: 0.20, alpha: 1)
             }
         }
     }
@@ -160,16 +161,12 @@ final class SessionsView: NSScrollView {
         title.textColor = .white
         title.lineBreakMode = .byTruncatingMiddle
         title.widthAnchor.constraint(lessThanOrEqualToConstant: 120).isActive = true
-        let state = NSImageView()
-        state.image = NSImage(systemSymbolName: s.state.symbol, accessibilityDescription: nil)
-        state.symbolConfiguration = .init(pointSize: 15, weight: .semibold)
-        state.contentTintColor = s.state.color
-        let row = NSStackView(views: [icon, title, state])
+        let row = NSStackView(views: [icon, title])
         row.spacing = 6
         let pill = TapView(content: row, run: s.open, runLong: nil)
         pill.wantsLayer = true
         pill.layer?.cornerRadius = 6
-        pill.layer?.backgroundColor = (s.state == .waiting ? NSColor.systemRed.withAlphaComponent(0.3) : NSColor(white: 1, alpha: 0.14)).cgColor
+        pill.layer?.backgroundColor = s.state.fill.cgColor
         pill.setAccessibilityElement(true)
         pill.setAccessibilityRole(.button)
         pill.setAccessibilityLabel(s.spoken)

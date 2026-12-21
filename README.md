@@ -65,11 +65,11 @@ Tap the limits to open the app, or long‑press them to refresh.
 
 One pill for every Claude Code, Codex, Antigravity or Cursor session open in a terminal, with the name of its project folder. The ones that wait for you come first:
 
-| Touch Bar | State | Meaning |
+| Pill | State | Meaning |
 |---|---|---|
-| red exclamation mark | Waiting | it asks for a permission or has a question |
-| orange arrows | Working | it is busy with your last message |
-| green check mark | Ready | it has finished, or you have not asked anything yet |
+| red | Waiting | it asks for a permission or has a question |
+| orange | Working | it is busy with your last message |
+| green | Ready | it has finished, or you have not asked anything yet |
 
 The menu bar panel shows the state in words. Tap a pill to go to its session. In Apple's Terminal that is the exact tab; macOS asks once whether TouchBar Layers may control Terminal. Other terminal apps only come to the front.
 
