@@ -14,3 +14,5 @@
 "dry_done" = "试运行,未作任何更改";
 "removed" = "TouchBar Layers 已移除";
 "claude_missing" = "未找到 Claude Code。请打开一次 Claude 应用,然后重试。";
+"hooks_ok" = "会话状态已连接：%s";
+"hooks_codex" = "仅限 Codex：在 Codex 中输入一次 /hooks 并信任新的钩子";

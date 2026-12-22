@@ -1,6 +1,6 @@
 # Security policy
 
-TouchBar Layers runs on your Mac with your user rights: it installs LaunchAgents, a Claude Code status line hook and a `claude` shim, and reads local usage files. We take reports about any of these seriously.
+TouchBar Layers runs on your Mac with your user rights: it installs LaunchAgents, a Claude Code status line hook, session hooks for Claude Code, Codex, Antigravity and Cursor, and a `claude` shim, and reads local usage files. A tap on the Touch Bar can approve a command of Claude Code or Codex; the question and the answer travel over a Unix socket in `~/Library/Caches/touchbar-layers/sessions` that only your user can open. We take reports about any of these seriously.
 
 ## Supported versions
 

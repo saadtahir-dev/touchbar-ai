@@ -14,3 +14,5 @@
 "dry_done" = "Chạy thử, không có gì thay đổi";
 "removed" = "Đã gỡ bỏ TouchBar Layers";
 "claude_missing" = "Không tìm thấy Claude Code. Hãy mở ứng dụng Claude một lần rồi thử lại.";
+"hooks_ok" = "Đã kết nối trạng thái phiên: %s";
+"hooks_codex" = "Chỉ Codex: gõ /hooks một lần trong Codex và tin cậy các hook mới";

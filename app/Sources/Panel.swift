@@ -9,19 +9,26 @@ final class PanelModel {
     struct Layer: Identifiable { let id: String?; let name: String }
 
     var cache: QuotaCache?
+    var sessions: [Session] = []
     var now = Date()
     var claudeOpen = false
     var layers: [Layer] = []
     var active: String?
     var cursorInstalled = Cursor.installed
     var cursorConnected = Cursor.connected
+    var sessionsConnected = SessionHooks.connected
+    let sessionsAvailable = SessionHooks.available
     var language = Language.picked
+    var stateIcons = StateIcons.on
     var refreshing = false
     let touchBar: Bool
 
     @ObservationIgnored var pickLayer: (String?) -> Void = { _ in }
     @ObservationIgnored var pickLanguage: (String?) -> Void = { _ in }
     @ObservationIgnored var connectCursor: () -> Void = {}
+    @ObservationIgnored var connectSessions: () -> Void = {}
+    @ObservationIgnored var pickStateIcons: (Bool) -> Void = { _ in }
+    @ObservationIgnored var openSession: (Session) -> Void = { _ in }
     @ObservationIgnored private var refreshTimeout: Task<Void, Never>?
     @ObservationIgnored private var refreshStarted = Date.distantFuture
 
@@ -29,10 +36,13 @@ final class PanelModel {
 
     func reload() {
         cache = QuotaLogic.load()
+        sessions = Session.load()
         now = Date()
         cursorInstalled = Cursor.installed
         cursorConnected = Cursor.connected
+        sessionsConnected = SessionHooks.connected
         language = Language.picked
+        stateIcons = StateIcons.on
         Task {
             let open = await Task.detached { ClaudeProcess.isOpen() }.value
             self.claudeOpen = open
@@ -122,7 +132,13 @@ struct LimitsPanel: View {
             ForEach(shown, id: \.id) { item in
                 ProviderCard(name: Self.names[item.id] ?? item.id, provider: item.provider, now: model.now)
             }
-            if model.cursorInstalled && !model.cursorConnected { connectCursor }
+            if model.cursorInstalled && !model.cursorConnected {
+                ConnectCard(title: "Cursor", text: tr("Show your Cursor plan usage too"), button: tr("Connect Cursor…").replacingOccurrences(of: "…", with: ""), action: model.connectCursor)
+            }
+            if model.sessionsAvailable && !model.sessionsConnected {
+                ConnectCard(title: tr("Sessions"), text: tr("See which AI sessions wait for you"), button: tr("Connect"), action: model.connectSessions)
+            }
+            if !model.sessions.isEmpty { sessionSection.padding(.top, 10) }
             if model.touchBar && !model.layers.isEmpty { layerSection.padding(.top, 10) }
             Divider()
             Text(tr(model.claudeOpen ? "Claude open · checking every minute" : "Claude closed · checking every 5 min"))
@@ -165,6 +181,12 @@ struct LimitsPanel: View {
                     ))
                 }
             }
+            if model.sessionsAvailable {
+                Button(tr(model.sessionsConnected ? "Disconnect sessions" : "Connect sessions") + (model.sessionsConnected ? "" : "…")) { model.connectSessions() }
+            }
+            if model.touchBar && model.sessionsConnected {
+                Toggle(tr("Show state icons"), isOn: Binding(get: { model.stateIcons }, set: { model.pickStateIcons($0) }))
+            }
             if model.cursorInstalled {
                 Button(tr(model.cursorConnected ? "Disconnect Cursor" : "Connect Cursor…")) { model.connectCursor() }
             }
@@ -178,30 +200,28 @@ struct LimitsPanel: View {
         .accessibilityLabel(tr("Settings"))
     }
 
-    private var connectCursor: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Cursor").font(.system(size: 15, weight: .semibold))
-                Text(tr("Show your Cursor plan usage too")).font(.system(size: 11)).foregroundStyle(.secondary)
+    private var sessionSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(tr("Sessions")).font(.system(size: 15, weight: .semibold))
+            VStack(spacing: 2) {
+                ForEach(model.sessions) { SessionRow(session: $0, open: model.openSession) }
             }
-            Spacer()
-            Button(tr("Connect Cursor…").replacingOccurrences(of: "…", with: "")) { model.connectCursor() }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 
     private var layerSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(tr("Touch Bar layer")).font(.system(size: 15, weight: .semibold))
-            HStack(spacing: 2) {
+            SegmentRow {
                 ForEach(model.layers) { layer in
                     let on = layer.id == model.active
                     Button { model.pickLayer(layer.id) } label: {
                         Text(layer.name)
-                            .font(.system(size: 12, weight: on ? .semibold : .regular))
+                            .font(.system(size: 12, weight: .semibold)).hidden() // the bold width for all, so nothing moves when another one is picked
+                            .overlay { Text(layer.name).font(.system(size: 12, weight: on ? .semibold : .regular)) }
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 6)
                             .frame(maxWidth: .infinity, minHeight: 28)
                             .contentShape(Capsule())
                     }
@@ -221,6 +241,75 @@ struct LimitsPanel: View {
 
     static func age(_ t: TimeInterval) -> String {
         t < 60 ? "\(max(0, Int(t)))s" : QuotaLogic.duration(t)
+    }
+}
+
+struct ConnectCard: View {
+    let title: String
+    let text: String
+    let button: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 15, weight: .semibold))
+                Text(text).font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(button, action: action)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+    }
+}
+
+// Buttons as wide as their words, with the free space shared equally. In equal widths a long word would touch the edges.
+struct SegmentRow: Layout {
+    private let spacing: CGFloat = 2
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        return CGSize(width: proposal.width ?? sizes.map(\.width).reduce(0, +), height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let sum = ideal.reduce(0, +), room = bounds.width - spacing * CGFloat(subviews.count - 1)
+        var x = bounds.minX
+        for (view, own) in zip(subviews, ideal) {
+            let width = sum > room ? own * room / sum : own + (room - sum) / CGFloat(subviews.count)
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
+    }
+}
+
+struct SessionRow: View {
+    let session: Session
+    let open: (Session) -> Void
+
+    var body: some View {
+        Button { open(session) } label: {
+            HStack(spacing: 8) {
+                if let icon = session.icon { Image(nsImage: icon).resizable().scaledToFit().frame(width: 20, height: 20) }
+                Text(session.title).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                Spacer()
+                Circle().fill(Color(nsColor: session.state.color)).frame(width: 7, height: 7)
+                Text(session.state.label)
+                    .font(.system(size: 12, weight: session.state == .waiting ? .semibold : .regular))
+                    .foregroundStyle(session.state == .waiting ? .primary : .secondary)
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 32)
+            .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(session.spoken)
+        .help(session.cwd)
     }
 }
 

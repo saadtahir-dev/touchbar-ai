@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "Se usa para mostrar el tiempo del lugar donde estás. Tu ubicación se redondea a unos 11 km y solo se envía al servicio meteorológico.";
+"NSAppleEventsUsageDescription" = "Se usa para mostrar la pestaña de Terminal de la sesión que tocas.";

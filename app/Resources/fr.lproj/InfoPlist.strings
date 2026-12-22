@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "Sert à afficher la météo là où vous êtes. Votre position est arrondie à environ 11 km et envoyée uniquement au service météo.";
+"NSAppleEventsUsageDescription" = "Sert à afficher l’onglet Terminal de la session que vous touchez.";

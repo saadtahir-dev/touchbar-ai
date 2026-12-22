@@ -1,1 +1,2 @@
 NSLocationUsageDescription = "يُستخدم لعرض الطقس في مكانك. يُقرَّب موقعك إلى نحو 11 كم ولا يُرسل إلا إلى خدمة الطقس.";
+"NSAppleEventsUsageDescription" = "يُستخدم لإظهار علامة تبويب Terminal للجلسة التي تضغط عليها.";

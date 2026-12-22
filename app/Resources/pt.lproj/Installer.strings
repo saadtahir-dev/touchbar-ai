@@ -14,3 +14,5 @@
 "dry_done" = "Simulação: nada foi alterado";
 "removed" = "O TouchBar Layers foi removido";
 "claude_missing" = "O Claude Code não foi encontrado. Abra o app Claude uma vez e tente novamente.";
+"hooks_ok" = "Status das sessões conectado: %s";
+"hooks_codex" = "Somente Codex: digite /hooks uma vez no Codex e confie nos novos hooks";

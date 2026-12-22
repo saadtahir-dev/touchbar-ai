@@ -1,13 +1,18 @@
-Your Claude, Codex and Cursor limits now open from the menu bar, on any Mac.
+See which of your AI sessions waits for you, and answer it from the Touch Bar.
 
-**New since 0.2.0**
-- A limits panel in the menu bar: every limit with its bar and reset time, a refresh button, the language, Connect Cursor and the Touch Bar layer switch.
-- Macs without a Touch Bar are supported: the panel is the whole app there.
-- Claude's limits are checked every minute while Claude Code or the Claude app is open, and every 5 minutes otherwise. Checking uses none of your quota.
-- The Control Strip button shows the app's AI icon instead of "TBL".
-- The Codex logo shows even when you only have the command-line tool.
-- Status layer: the clock is gone, so the AI button stays at the end on battery. You can add the `clock` tile back in `profiles.json`.
-- The panel is translated into all 25 languages.
+**New since 0.3.0**
+- **Sessions.** Every Claude Code, Codex, Antigravity and Cursor session open in a terminal, in the menu bar panel and on a new Touch Bar layer: red waits for you, orange works, green is ready. Tap one to go to its Terminal tab.
+- **Allow and Deny on the Touch Bar** for Claude Code and Codex, with the command shown first. For Claude Code also **Always allow**, which shows the rule before you confirm it.
+- **Off until you turn it on.** Click **Connect** under Sessions in the menu bar panel. It adds hooks to the settings of the tools you use, next to your own, and **Disconnect sessions** removes them. Prompts and commands are never saved.
+- **Show state icons** in Settings, for people who cannot tell the colors apart. On from the start if macOS is set to differentiate without color.
+- Fixed: a Touch Bar layer opened from the menu bar panel had no x to close it.
+- The layer buttons in the panel are as wide as their words.
+
+**Good to know**
+- Antigravity and Cursor do not report that they wait for a permission, so they never turn red and cannot be answered from the Touch Bar.
+- In Codex, type `/hooks` once after connecting and trust the new hooks.
+- Going to the exact tab works in Apple's Terminal; other terminal apps only come to the front.
+- The README has a table of what works with which tool.
 
 **Install** (Terminal):
 
@@ -22,7 +27,6 @@ The zip contains the source and a prebuilt `TouchBarLayers.app` for Apple Silico
 **Upgrading:** run the same commands. Your settings and an edited `profiles.json` are kept. This edition replaces the original [TouchBar Layers](https://github.com/Genesius001/touchbar-layers) by [Genesius001](https://github.com/Genesius001) if you have it.
 
 **Known gaps**
-- This version was tested on one Apple Silicon Mac with macOS 27.3, not on macOS 15 or on Intel.
-- The panel-only mode was tested by switching the Touch Bar off in the app, not on a Mac that has none.
-- Codex limits were tested with a stand-in, not a real account.
+- This version was tested on one Apple Silicon MacBook Pro with a Touch Bar and macOS 27.3, not on macOS 15, on Intel or on a Mac without a Touch Bar.
+- Codex limits were tested with a stand-in, not a real account. Codex sessions were tested with a real one.
 - The translations have not been reviewed by native speakers.

@@ -14,3 +14,5 @@
 "dry_done" = "テスト実行のため、何も変更されていません";
 "removed" = "TouchBar Layersを削除しました";
 "claude_missing" = "Claude Codeが見つかりませんでした。Claudeアプリを一度開いてから、もう一度お試しください。";
+"hooks_ok" = "セッションの状態を接続しました: %s";
+"hooks_codex" = "Codexのみ: Codexで一度 /hooks と入力し、新しいフックを信頼してください";

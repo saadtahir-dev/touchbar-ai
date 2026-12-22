@@ -55,6 +55,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     var active: String?   // nil = the stock Touch Bar, no layer open
     var bar: NSTouchBar?
     var visibilityObservation: NSKeyValueObservation?
+    var openedInFront = false
     var trayItem: NSCustomTouchBarItem?
     var statusItem: NSStatusItem?
     // TBL_NO_TOUCHBAR=1 tries the panel-only mode on a Mac that has a Touch Bar.
@@ -66,6 +67,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     var items: [NSTouchBarItem.Identifier: NSTouchBarItem] = [:]
     var quotaViews: [QuotaView] = []
     var toolsViews: [ToolsView] = []
+    var sessionsViews: [SessionsView] = []
+    let asks = AskServer()
     var valueViews: [ValueView] = []
     var clockViews: [ClockView] = []
     var vpnViews: [VPNView] = []
@@ -74,16 +77,20 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     var weatherIcons: [WeatherIconView] = []
     var fastTick: Timer?
     var location: LocationTracker?
-    var quotaWatch: DispatchSourceFileSystemObject?
+    var watches: [DispatchSourceFileSystemObject] = []
     var tick: Timer?
 
     func applicationDidFinishLaunching(_ n: Notification) {
         loadConfig()
         setupStatusItem()
-        watchQuota()
+        watch(Paths.quotaDir) { [weak self] in self?.refreshQuota(); self?.refreshMonitorData() }
+        watch(Paths.sessions) { [weak self] in self?.refreshSessions() }
         tick = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.refreshQuota(); self?.refreshMonitorData() }
         guard touchBar else { log("started without a Touch Bar: menu bar panel only"); return }
         setupTray()
+        asks.changed = { [weak self] in self?.refreshSessions() }
+        asks.layerIsOpen = { [weak self] in self?.sessionsLayerIsOpen == true }
+        asks.start()
 
         NotificationCenter.default.addObserver(forName: .tblSwitchProfile, object: nil, queue: .main) { [weak self] n in
             guard let self, let id = n.object as? String else { return }
@@ -99,6 +106,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         ws.addObserver(self, selector: #selector(reapply), name: NSWorkspace.screensDidWakeNotification, object: nil)
         ws.addObserver(self, selector: #selector(reapply), name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
 
+        ws.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.refreshSessions() }
+
         // Время, VPN, батарея — раз в 5 с.
         fastTick = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.refreshLocal() }
         if LocationTracker.enabledInSettings() { location = LocationTracker(); location?.start() }
@@ -111,7 +120,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     func loadConfig() {
         do {
             config = try JSONDecoder().decode(Config.self, from: Data(contentsOf: Paths.config))
-            config = Config(profiles: config.profiles.filter { $0.native != true })
+            // The Sessions layer would stay empty until sessions are connected.
+            config = Config(profiles: config.profiles.filter { $0.native != true && (SessionHooks.connected || !$0.showsSessions) })
         } catch {
             log("config load failed: \(error.localizedDescription); no layers")
             config = Config(profiles: [])
@@ -149,11 +159,14 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         visibilityObservation = nil
         if let old = bar { PrivateTB.dismiss(old); bar = nil }
         items = [:]
-        quotaViews = []; toolsViews = []; valueViews = []; clockViews = []; vpnViews = []; batteryViews = []; diskViews = []; weatherIcons = []
+        quotaViews = []; toolsViews = []; sessionsViews = []; valueViews = []; clockViews = []; vpnViews = []; batteryViews = []; diskViews = []; weatherIcons = []
     }
+
+    var sessionsLayerIsOpen: Bool { profile(active)?.showsSessions == true }
 
     func apply() {
         updatePanel()
+        if !sessionsLayerIsOpen { asks.layerClosed() }
         guard let p = profile(active) else {
             closePanel()
             // Our own dismiss leaves the TBL button hidden; the close box brings it back by itself.
@@ -186,6 +199,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
                 self.select(nil)
             }
         }
+        openedInFront = NSApp.isActive
         PrivateTB.present(b, placement: placement, trayId: App.trayId)
     }
 
@@ -236,6 +250,11 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
             tv.update(QuotaLogic.load())
             toolsViews.append(tv)
             content = tv
+        case "sessions":
+            let sv = SessionsView(asks: asks)
+            sv.update(Session.load())
+            sessionsViews.append(sv)
+            content = sv
         case "value":
             let v = ValueView(label: cfg.label ?? "", source: cfg.source ?? "", format: cfg.format ?? "rate")
             v.update(MonitorData.load())
@@ -283,7 +302,15 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         weatherIcons.forEach { $0.update(d) }
     }
 
+    func refreshSessions() {
+        let sessions = Session.load()
+        MainActor.assumeIsolated { panel.sessions = sessions; panel.stateIcons = StateIcons.on }
+        asks.keep(sessions)
+        sessionsViews.forEach { $0.update(sessions) }
+    }
+
     func refreshLocal() {
+        if !sessionsViews.isEmpty { refreshSessions() } // a closed Terminal window sends no event
         clockViews.forEach { $0.update() }
         batteryViews.forEach { $0.update() }
         diskViews.forEach { $0.update() }
@@ -294,15 +321,15 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     }
 
     // Сборщик пишет кэш атомарно (rename), поэтому следим за папкой, а не за файлом.
-    func watchQuota() {
-        try? FileManager.default.createDirectory(at: Paths.quotaDir, withIntermediateDirectories: true)
-        let fd = open(Paths.quotaDir.path, O_EVTONLY)
+    func watch(_ dir: URL, _ changed: @escaping () -> Void) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let fd = open(dir.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let src = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename], queue: .main)
-        src.setEventHandler { [weak self] in self?.refreshQuota(); self?.refreshMonitorData() }
+        src.setEventHandler(handler: changed)
         src.setCancelHandler { close(fd) }
         src.resume()
-        quotaWatch = src
+        watches.append(src)
     }
 
     // MARK: значок в Control Strip и меню в строке меню
@@ -332,6 +359,9 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
         MainActor.assumeIsolated {
             panel.pickLayer = { [weak self] id in self?.select(id) }
             panel.pickLanguage = { [weak self] code in self?.pickLanguage(code) }
+            panel.connectSessions = { [weak self] in self?.popover.performClose(nil); self?.toggleSessions() }
+            panel.pickStateIcons = { [weak self] on in StateIcons.on = on; self?.refreshSessions() }
+            panel.openSession = { [weak self] s in self?.popover.performClose(nil); s.open() }
             panel.connectCursor = { [weak self] in self?.popover.performClose(nil); self?.toggleCursor() }
             popover.behavior = .transient
             popover.delegate = self
@@ -355,6 +385,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
 
     func popoverDidClose(_ notification: Notification) {
         if let m = outsideClicks { NSEvent.removeMonitor(m); outsideClicks = nil }
+        // macOS leaves out the close box of a layer that was opened while the panel had the focus, so open it again.
+        if openedInFront, bar != nil { closePanel(); apply() }
     }
 
     // The panel's Touch Bar section follows the open layer.
@@ -378,6 +410,18 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSPopoverD
     @objc func toggleCursor() {
         if Cursor.connected { Cursor.disconnect() } else { MainActor.assumeIsolated { cursorWizard.show() } }
         updatePanel()
+    }
+
+    func toggleSessions() {
+        let on = !SessionHooks.connected
+        guard !on || MainActor.assumeIsolated({ SessionHooks.ask() }) else { return }
+        SessionHooks.set(on) { [weak self] in
+            guard let self else { return }
+            if self.sessionsLayerIsOpen { self.select(nil) } // it is about to disappear
+            self.loadConfig()
+            self.refreshSessions()
+            self.updatePanel()
+        }
     }
 
     func applicationWillTerminate(_ n: Notification) {

@@ -14,3 +14,5 @@
 "dry_done" = "試執行,未做任何更改";
 "removed" = "TouchBar Layers 已移除";
 "claude_missing" = "找不到 Claude Code。請開啟一次 Claude App,然後再試一次。";
+"hooks_ok" = "工作階段狀態已連線：%s";
+"hooks_codex" = "僅限 Codex：在 Codex 中輸入一次 /hooks 並信任新的掛鉤";

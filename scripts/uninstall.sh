@@ -18,6 +18,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TBL_RES="$ROOT/app/Resources"; . "$ROOT/scripts/l10n.sh"
 say() { printf '• '; t "$@"; }
 
+# The installer chose this Node.js; read it before the agents are removed.
+NODE="$(/usr/bin/plutil -extract ProgramArguments.0 raw -o - "$HOME/Library/LaunchAgents/com.touchbarlayers.quota.plist" 2>/dev/null)" || NODE=node
+
 say stopping
 for a in app claude-probe quota; do
   do_ "launchctl bootout gui/$UIDN/com.touchbarlayers.$a 2>/dev/null || true"
@@ -30,6 +33,9 @@ if [ -f "$SUPPORT/quick-actions.json" ]; then
 fi
 
 say removing
+# The hooks go first: they run from the folder that is removed below.
+SETUP="$SUPPORT/runtime/scripts/session-hooks-setup.mjs"
+[ -f "$SETUP" ] && do_ "'$NODE' '$SETUP' remove"
 do_ "/usr/bin/python3 -I -c \"import json,os;p=os.path.expanduser('~/.claude/settings.json');d=json.load(open(p)) if os.path.exists(p) else {};c=(d.get('statusLine') or {}).get('command','');(d.pop('statusLine',None),json.dump(d,open(p,'w'),indent=2)) if 'touchbar-layers' in c else None\""
 CL="$HOME/.local/bin/claude"
 grep -q "Claude Code, который уже лежит" "$CL" 2>/dev/null && do_ "rm -f '$CL'"

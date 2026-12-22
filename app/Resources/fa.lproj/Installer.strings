@@ -14,3 +14,5 @@
 "dry_done" = "اجرای آزمایشی بود، چیزی تغییر نکرد";
 "removed" = "TouchBar Layers حذف شد";
 "claude_missing" = "Claude Code پیدا نشد. برنامهٔ Claude را یک بار باز کنید و دوباره امتحان کنید.";
+"hooks_ok" = "وضعیت نشست‌ها وصل شد: %s";
+"hooks_codex" = "فقط Codex: یک بار در Codex بنویسید /hooks و هوک‌های جدید را تأیید کنید";
