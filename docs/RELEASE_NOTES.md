@@ -1,18 +1,9 @@
-See which of your AI sessions waits for you, and answer it from the Touch Bar.
+The app is the same as in 0.4.0. This release changes only how releases are made.
 
-**New since 0.3.0**
-- **Sessions.** Every Claude Code, Codex, Antigravity and Cursor session open in a terminal, in the menu bar panel and on a new Touch Bar layer: red waits for you, orange works, green is ready. Tap one to go to its Terminal tab.
-- **Allow and Deny on the Touch Bar** for Claude Code and Codex, with the command shown first. For Claude Code also **Always allow**, which shows the rule before you confirm it.
-- **Off until you turn it on.** Click **Connect** under Sessions in the menu bar panel. It adds hooks to the settings of the tools you use, next to your own, and **Disconnect sessions** removes them. Prompts and commands are never saved.
-- **Show state icons** in Settings, for people who cannot tell the colors apart. On from the start if macOS is set to differentiate without color.
-- Fixed: a Touch Bar layer opened from the menu bar panel had no x to close it.
-- The layer buttons in the panel are as wide as their words.
+**New since 0.4.0**
+- Releases are now built and published on a Mac with `scripts/release.sh`, so they no longer wait for GitHub's Mac build machines. Before it builds, the script checks that the tag is pushed, that the version matches and that these notes are new.
 
-**Good to know**
-- Antigravity and Cursor do not report that they wait for a permission, so they never turn red and cannot be answered from the Touch Bar.
-- In Codex, type `/hooks` once after connecting and trust the new hooks.
-- Going to the exact tab works in Apple's Terminal; other terminal apps only come to the front.
-- The README has a table of what works with which tool.
+For what 0.4.0 added (Sessions on the Touch Bar, Allow and Deny), see the [0.4.0 release](https://github.com/saadtahir-dev/touchbar-ai-limits/releases/tag/v0.4.0).
 
 **Install** (Terminal):
 
