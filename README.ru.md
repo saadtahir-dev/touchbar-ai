@@ -1,4 +1,4 @@
-# TouchBar AI Limits
+# TouchBar AI
 
 [English](README.md) · Русский
 
@@ -52,15 +52,15 @@ _На снимках примеры данных._
 
 ```bash
 cd ~/Downloads
-curl -fLO https://github.com/saadtahir-dev/touchbar-ai-limits/releases/latest/download/touchbar-layers.zip
+curl -fLO https://github.com/saadtahir-dev/touchbar-ai/releases/latest/download/touchbar-layers.zip
 unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
 ```
 
 Приложение подписано ad‑hoc, но не заверено Apple: если скачать архив браузером, macOS может не дать его запустить, поэтому скачивайте командой выше. Из исходников:
 
 ```bash
-git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git
-cd touchbar-ai-limits
+git clone https://github.com/saadtahir-dev/touchbar-ai.git
+cd touchbar-ai
 ./scripts/install.sh
 ```
 
@@ -100,4 +100,4 @@ Cursor подключается по желанию: «Подключить Curs
 
 ## Авторы
 
-Проект начался как форк [TouchBar Layers](https://github.com/Genesius001/touchbar-layers), автор оригинала [Genesius001](https://github.com/Genesius001). Эту версию ведёт [Saad Tahir](https://github.com/saadtahir-dev); о её ошибках пишите [сюда](https://github.com/saadtahir-dev/touchbar-ai-limits/issues). На Маке программа по-прежнему называется TouchBar Layers и заменяет оригинал; чтобы вернуться, установите оригинал командой `./scripts/install.sh --reset-profiles`.
+Проект начался как форк [TouchBar Layers](https://github.com/Genesius001/touchbar-layers), автор оригинала [Genesius001](https://github.com/Genesius001). Эту версию ведёт [Saad Tahir](https://github.com/saadtahir-dev); о её ошибках пишите [сюда](https://github.com/saadtahir-dev/touchbar-ai/issues). На Маке программа по-прежнему называется TouchBar Layers и заменяет оригинал; чтобы вернуться, установите оригинал командой `./scripts/install.sh --reset-profiles`.

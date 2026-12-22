@@ -3,13 +3,13 @@ The app is the same as in 0.4.0. This release changes only how releases are made
 **New since 0.4.0**
 - Releases are now built and published on a Mac with `scripts/release.sh`, so they no longer wait for GitHub's Mac build machines. Before it builds, the script checks that the tag is pushed, that the version matches and that these notes are new.
 
-For what 0.4.0 added (Sessions on the Touch Bar, Allow and Deny), see the [0.4.0 release](https://github.com/saadtahir-dev/touchbar-ai-limits/releases/tag/v0.4.0).
+For what 0.4.0 added (Sessions on the Touch Bar, Allow and Deny), see the [0.4.0 release](https://github.com/saadtahir-dev/touchbar-ai/releases/tag/v0.4.0).
 
 **Install** (Terminal):
 
 ```bash
 cd ~/Downloads
-curl -fLO https://github.com/saadtahir-dev/touchbar-ai-limits/releases/latest/download/touchbar-layers.zip
+curl -fLO https://github.com/saadtahir-dev/touchbar-ai/releases/latest/download/touchbar-layers.zip
 unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
 ```
 

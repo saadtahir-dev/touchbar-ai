@@ -1,4 +1,4 @@
-# TouchBar AI Limits
+# TouchBar AI
 
 English · [Русский](README.ru.md)
 
@@ -158,8 +158,8 @@ If there has never been any data the tile says `N/A`. It never pretends you have
 **From source:**
 
 ```bash
-git clone https://github.com/saadtahir-dev/touchbar-ai-limits.git
-cd touchbar-ai-limits
+git clone https://github.com/saadtahir-dev/touchbar-ai.git
+cd touchbar-ai
 ./scripts/install.sh
 ```
 
@@ -167,7 +167,7 @@ cd touchbar-ai-limits
 
 ```bash
 cd ~/Downloads
-curl -fLO https://github.com/saadtahir-dev/touchbar-ai-limits/releases/latest/download/touchbar-layers.zip
+curl -fLO https://github.com/saadtahir-dev/touchbar-ai/releases/latest/download/touchbar-layers.zip
 unzip -oq touchbar-layers.zip && cd touchbar-layers && ./scripts/install.sh
 ```
 
@@ -281,7 +281,7 @@ This project started as a fork of [TouchBar Layers](https://github.com/Genesius0
 
 _The original TouchBar Layers. Photo by Genesius001._
 
-The original stays focused on Codex and Claude on the Touch Bar. This edition goes its own way with the menu bar panel, Cursor, Macs without a Touch Bar and 25 languages. [Saad Tahir](https://github.com/saadtahir-dev) maintains it; please report its problems [here](https://github.com/saadtahir-dev/touchbar-ai-limits/issues), not to the original project.
+The original stays focused on Codex and Claude on the Touch Bar. This edition goes its own way with the menu bar panel, Cursor, Macs without a Touch Bar and 25 languages. [Saad Tahir](https://github.com/saadtahir-dev) maintains it; please report its problems [here](https://github.com/saadtahir-dev/touchbar-ai/issues), not to the original project.
 
 On your Mac the app is still called **TouchBar Layers** and uses the same files as the original, so installing one replaces the other. To switch back, install the original with `./scripts/install.sh --reset-profiles`, because it does not know this edition's AI layer.
 

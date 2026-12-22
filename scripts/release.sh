@@ -67,5 +67,5 @@ if [ -n "$DRY" ]; then
 fi
 
 gh release create "$TAG" -R "$REPO" "$OUT/touchbar-layers.zip" "$OUT/touchbar-layers.zip.sha256" \
-  --title "TouchBar AI Limits $TAG" --notes-file "$SRC/docs/RELEASE_NOTES.md" --verify-tag
+  --title "TouchBar AI $TAG" --notes-file "$SRC/docs/RELEASE_NOTES.md" --verify-tag
 gh release view "$TAG" -R "$REPO" --json url -q .url
