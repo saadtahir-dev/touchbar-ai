@@ -1,8 +1,9 @@
 name: Release
 
+# Releases are built on a Mac with scripts/release.sh. This is a manual fallback:
+# run it from the Actions tab with a tag picked under "Use workflow from".
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,6 +12,8 @@ jobs:
   release:
     runs-on: macos-15
     steps:
+      - name: Run only from a tag
+        run: '[ "$GITHUB_REF_TYPE" = tag ]'
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
